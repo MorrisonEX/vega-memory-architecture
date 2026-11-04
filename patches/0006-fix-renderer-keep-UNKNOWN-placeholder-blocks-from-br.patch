@@ -1,0 +1,36 @@
+From 5fcb49340307649ddbb6d3edc085cd30a0621dd1 Mon Sep 17 00:00:00 2001
+From: Morrison_EX <MorrisonEX@users.noreply.github.com>
+Date: Tue, 3 Nov 2026 16:05:21 +0800
+Subject: [PATCH 6/7] fix(renderer): keep UNKNOWN placeholder blocks from
+ breaking execution groups
+
+Persisted messages interleave blank UNKNOWN/processing placeholder
+blocks between thinking/tool blocks. Run-based grouping (bc75ea6)
+treated them as run breakers, fragmenting collapse groups; runs left
+with a single tool block rendered as bare expanded ToolBlocks.
+
+Signed-off-by: Morrison_EX <MorrisonEX@users.noreply.github.com>
+---
+ src/renderer/src/pages/home/Messages/Blocks/index.tsx | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/renderer/src/pages/home/Messages/Blocks/index.tsx b/src/renderer/src/pages/home/Messages/Blocks/index.tsx
+index 55f4066..af27644 100644
+--- a/src/renderer/src/pages/home/Messages/Blocks/index.tsx
++++ b/src/renderer/src/pages/home/Messages/Blocks/index.tsx
+@@ -131,6 +131,12 @@ const groupCompletedExecutionBlocks = (
+   let executionRun: MessageBlock[] = []
+ 
+   for (const block of blocks) {
++    // [T1修复包C 2026-11-03] UNKNOWN 占位块渲染为空白（见下方 switch 的 UNKNOWN 分支），
++    // 不应打断连续段：否则 thinking/tool 段被切碎，切剩单 tool 的段走裸 ToolBlock 平铺不折叠。
++    if (block.type === MessageBlockType.UNKNOWN) {
++      continue
++    }
++
+     if (isExecutionDetailBlock(block)) {
+       executionRun.push(block)
+       continue
+-- 
+2.55.0.windows.3
+

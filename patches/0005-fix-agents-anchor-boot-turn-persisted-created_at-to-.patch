@@ -1,0 +1,86 @@
+From 671b4af2b100679f8283ebdbf7b25a005105d8e8 Mon Sep 17 00:00:00 2001
+From: Morrison_EX <MorrisonEX@users.noreply.github.com>
+Date: Tue, 3 Nov 2026 16:01:18 +0800
+Subject: [PATCH 5/7] fix(agents): anchor boot turn persisted created_at to
+ fire time
+
+The boot turn persists on completion; when the user types their first
+message while it runs, completion-time created_at sorted the boot
+exchange AFTER that first exchange (UI orders by created_at asc),
+breaking the 'boot precedes any user interaction' invariant. Capture
+the timestamp at fire time and thread it through CreateMessageOptions
+into persistHeadlessExchange.
+
+Signed-off-by: Morrison_EX <MorrisonEX@users.noreply.github.com>
+---
+ src/main/services/agents/services/BootService.ts       | 10 +++++++++-
+ .../services/agents/services/SessionMessageService.ts  | 10 +++++++---
+ 2 files changed, 16 insertions(+), 4 deletions(-)
+
+diff --git a/src/main/services/agents/services/BootService.ts b/src/main/services/agents/services/BootService.ts
+index beef33e..6901f98 100644
+--- a/src/main/services/agents/services/BootService.ts
++++ b/src/main/services/agents/services/BootService.ts
+@@ -66,6 +66,13 @@ export function maybeFireBootTurn(session: GetAgentSessionResponse): void {
+       const abortController = new AbortController()
+       const timeout = setTimeout(() => abortController.abort(new Error('Boot turn timeout')), BOOT_TURN_TIMEOUT_MS)
+ 
++      // Anchor persisted created_at to fire time (~ session creation), NOT completion
++      // time: the UI orders messages by created_at asc, and the user may type their
++      // first message while the boot turn is still running. Without this anchor the
++      // boot exchange would sort AFTER that first exchange, breaking the invariant
++      // that the boot report structurally precedes any user interaction.
++      const firedAt = new Date().toISOString()
++
+       try {
+         const { stream, completion } = await sessionMessageService.createSessionMessage(
+           session,
+@@ -75,7 +82,8 @@ export function maybeFireBootTurn(session: GetAgentSessionResponse): void {
+             persist: true,
+             // Binary semantics: a cancelled boot turn must NOT persist partial text
+             persistOnCancel: false,
+-            displayContent: BOOT_USER_DISPLAY_CONTENT
++            displayContent: BOOT_USER_DISPLAY_CONTENT,
++            persistCreatedAt: firedAt
+           }
+         )
+ 
+diff --git a/src/main/services/agents/services/SessionMessageService.ts b/src/main/services/agents/services/SessionMessageService.ts
+index 4e0951f..5ab0156 100644
+--- a/src/main/services/agents/services/SessionMessageService.ts
++++ b/src/main/services/agents/services/SessionMessageService.ts
+@@ -36,6 +36,8 @@ export type CreateMessageOptions = {
+   displayContent?: string
+   /** Optional. When false (with persist:true), a cancelled stream persists nothing — binary all-or-nothing semantics (used by the boot turn). Defaults to persisting partial text. */
+   persistOnCancel?: boolean
++  /** Optional ISO timestamp used as created_at for the persisted exchange instead of completion time (used by the boot turn so it sorts before any user message typed while it ran). */
++  persistCreatedAt?: string
+   /** Images to persist in the user message for UI display (not sent to AI model). */
+   images?: Array<{ data: string; media_type: string }>
+ }
+@@ -265,7 +267,8 @@ export class SessionMessageService extends BaseService {
+                     options?.displayContent ?? req.content,
+                     accumulator.getText(),
+                     resolvedSessionId,
+-                    options?.images
++                    options?.images,
++                    options?.persistCreatedAt
+                   )
+                     .then(resolveCompletion)
+                     .catch((err) => {
+@@ -338,9 +341,10 @@ export class SessionMessageService extends BaseService {
+     userContent: string,
+     assistantContent: string,
+     agentSessionId: string,
+-    images?: Array<{ data: string; media_type: string }>
++    images?: Array<{ data: string; media_type: string }>,
++    createdAt?: string
+   ): Promise<{ userMessage?: AgentSessionMessageEntity; assistantMessage?: AgentSessionMessageEntity }> {
+-    const now = new Date().toISOString()
++    const now = createdAt ?? new Date().toISOString()
+     const userMsgId = randomUUID()
+     const assistantMsgId = randomUUID()
+     const userBlockId = randomUUID()
+-- 
+2.55.0.windows.3
+

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"<PYTHON_PATH>\" \"<WORKSPACE_ROOT>/memory/元层/scripts/boot.py\"",
+            "timeout": 60,
+            "statusMessage": "Vega boot: self-check + memory load"
+          }
+        ]
+      }
+    ]
+  }
+}

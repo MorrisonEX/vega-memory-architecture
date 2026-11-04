@@ -1,0 +1,39 @@
+From bd693802fb5d73200f65b141a9967a321ad0b58c Mon Sep 17 00:00:00 2001
+From: Morrison_EX <MorrisonEX@users.noreply.github.com>
+Date: Tue, 3 Nov 2026 14:01:17 +0800
+Subject: [PATCH 4/7] =?UTF-8?q?chore(build):=20rtk=20=E4=B8=8B=E8=BD=BD?=
+ =?UTF-8?q?=E5=8A=A0=20SKIP=5FRTK=5FDOWNLOAD=20=E8=B7=B3=E8=BF=87=E5=BC=80?=
+ =?UTF-8?q?=E5=85=B3=EF=BC=88=E7=A7=81=E6=9C=8D=E7=A6=BB=E7=BA=BF=E9=80=82?=
+ =?UTF-8?q?=E9=85=8D=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+GitHub 直连在受限网络下卡死拖垮打包；安装基线 1.9.13 本就不带 resources/binaries
+（运行期 rtk 在 ~/.cherrystudio/bin），跳过下载与基线等价
+---
+ scripts/download-rtk-binaries.js | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/scripts/download-rtk-binaries.js b/scripts/download-rtk-binaries.js
+index f6ea93d..600ff94 100644
+--- a/scripts/download-rtk-binaries.js
++++ b/scripts/download-rtk-binaries.js
+@@ -67,6 +67,14 @@ function downloadRtk(platformKey, outputDir) {
+ }
+ 
+ function main() {
++  // Private-fork build adaptation (2026-11-03): GitHub direct download stalls on
++  // restricted networks. The installed 1.9.13 baseline ships no resources/binaries
++  // (runtime rtk lives in ~/.cherrystudio/bin), so skipping keeps baseline parity.
++  if (process.env.SKIP_RTK_DOWNLOAD === '1') {
++    console.log('[rtk] SKIP_RTK_DOWNLOAD=1 → skipping download (baseline parity)')
++    return
++  }
++
+   const platform = process.argv[2] || process.platform
+   const arch = process.argv[3] || process.arch
+   const platformKey = `${platform}-${arch}`
+-- 
+2.55.0.windows.3
+

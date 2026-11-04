@@ -1,0 +1,196 @@
+From daf3295d10db3b60d5053be1957448100f1c068b Mon Sep 17 00:00:00 2001
+From: Morrison_EX <MorrisonEX@users.noreply.github.com>
+Date: Tue, 3 Nov 2026 13:20:31 +0800
+Subject: [PATCH 3/7] =?UTF-8?q?feat(main):=20T1=20=E5=BC=80=E6=9C=BA?=
+ =?UTF-8?q?=E8=BD=AE=20BootService=EF=BC=88=E5=BB=BA=E4=BC=9A=E8=AF=9D?=
+ =?UTF-8?q?=E8=87=AA=E5=8A=A8=E5=8F=91=20[=E5=BC=80=E6=9C=BA]=EF=BC=8C?=
+ =?UTF-8?q?=E6=8A=A5=E5=91=8A=E5=85=88=E4=BA=8E=E9=A6=96=E9=97=AE=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- BootService.ts：读 {workspace}/memory/元层/scripts/boot.md（存在即启用，heartbeat 同款约定）；
+  headless 走 createSessionMessage(persist) + 流吸干 + broadcastSessionChanged(headless)
+- 二值语义（决策4）：error/cancel/timeout 零落库——CreateMessageOptions 新增默认惰性的
+  persistOnCancel 标志（false 时 cancelled 分支不落 partial），通用路径默认行为不变
+- createSession 单一出口前 fire-and-forget，覆盖 UI/HTTP API/默认补建三入口；不阻塞返回
+- 依据：提案 §2（2026-10-30 定稿）
+---
+ .../services/agents/services/BootService.ts   | 113 ++++++++++++++++++
+ .../agents/services/SessionMessageService.ts  |   4 +-
+ .../agents/services/SessionService.ts         |  10 +-
+ 3 files changed, 125 insertions(+), 2 deletions(-)
+ create mode 100644 src/main/services/agents/services/BootService.ts
+
+diff --git a/src/main/services/agents/services/BootService.ts b/src/main/services/agents/services/BootService.ts
+new file mode 100644
+index 0000000..beef33e
+--- /dev/null
++++ b/src/main/services/agents/services/BootService.ts
+@@ -0,0 +1,113 @@
++import * as fs from 'node:fs'
++import * as path from 'node:path'
++
++import { loggerService } from '@logger'
++import type { GetAgentSessionResponse } from '@types'
++
++import { broadcastSessionChanged } from './channels/sessionStreamIpc'
++import { sessionMessageService } from './SessionMessageService'
++
++const logger = loggerService.withContext('BootService')
++
++/**
++ * T1 boot turn (2026-11-03, private-fork patch; design: 20261030-开机轮改造提案 §2).
++ *
++ * When a new session is created, the client automatically sends the boot prompt
++ * (`memory/元层/scripts/boot.md` under the session workspace, existence = enabled,
++ * same convention as heartbeat.md) as a headless turn BEFORE the user types anything.
++ * The assistant's boot report therefore structurally precedes any user interaction.
++ */
++
++/** Boot prompt file, relative to the session's first accessible path (workspace root). */
++const BOOT_FILE_RELATIVE_PATH = path.join('memory', '元层', 'scripts', 'boot.md')
++
++/**
++ * Generous bound: a boot turn runs the SessionStart hook (boot.py full injection)
++ * plus report generation over that context. Slow models must not be cut off early;
++ * a hung turn must not leak forever.
++ */
++const BOOT_TURN_TIMEOUT_MS = 10 * 60 * 1000
++
++/** Display content of the synthetic user bubble (the raw boot.md content is not user-facing). */
++const BOOT_USER_DISPLAY_CONTENT = '⏻ 开机'
++
++async function readBootPrompt(session: GetAgentSessionResponse): Promise<string | null> {
++  const workspace = session.accessible_paths?.[0]
++  if (!workspace) {
++    return null
++  }
++
++  try {
++    const content = await fs.promises.readFile(path.join(workspace, BOOT_FILE_RELATIVE_PATH), 'utf-8')
++    return content.trim() ? content : null
++  } catch {
++    // No boot.md → boot turn disabled for this agent (zero impact by design)
++    return null
++  }
++}
++
++/**
++ * Fire the headless boot turn for a freshly created session.
++ *
++ * Binary semantics (决策4, 2026-10-30): a boot turn either completes fully or leaves
++ * no trace — error / cancel / timeout persists nothing, and the user's next message
++ * re-boots via the regular fresh-startup injection. There is no half-awake state.
++ *
++ * Fire-and-forget: never blocks createSession, never throws.
++ */
++export function maybeFireBootTurn(session: GetAgentSessionResponse): void {
++  void (async () => {
++    try {
++      const content = await readBootPrompt(session)
++      if (!content) {
++        return
++      }
++
++      const abortController = new AbortController()
++      const timeout = setTimeout(() => abortController.abort(new Error('Boot turn timeout')), BOOT_TURN_TIMEOUT_MS)
++
++      try {
++        const { stream, completion } = await sessionMessageService.createSessionMessage(
++          session,
++          { content },
++          abortController,
++          {
++            persist: true,
++            // Binary semantics: a cancelled boot turn must NOT persist partial text
++            persistOnCancel: false,
++            displayContent: BOOT_USER_DISPLAY_CONTENT
++          }
++        )
++
++        // Drain the stream. No live forwarding to the renderer: the persisted
++        // exchange is the single source of truth for the boot bubbles, and the
++        // headless broadcast below makes any watching renderer reload from DB.
++        const reader = stream.getReader()
++        for (;;) {
++          const { done } = await reader.read()
++          if (done) break
++        }
++        await completion
++
++        if (abortController.signal.aborted) {
++          // Cancelled/timed out → nothing was persisted → treat as never happened.
++          logger.warn('Boot turn aborted; nothing persisted, next user message re-boots', {
++            sessionId: session.id
++          })
++          return
++        }
++
++        logger.info('Boot turn completed', { sessionId: session.id })
++        broadcastSessionChanged(session.agent_id, session.id, true)
++      } finally {
++        clearTimeout(timeout)
++      }
++    } catch (error) {
++      // Silent by design: the next user message re-boots via fresh-startup injection.
++      logger.warn('Boot turn failed (silent; next user message re-boots)', {
++        sessionId: session?.id,
++        error: error instanceof Error ? error.message : String(error)
++      })
++    }
++  })()
++}
+diff --git a/src/main/services/agents/services/SessionMessageService.ts b/src/main/services/agents/services/SessionMessageService.ts
+index 9cca478..4e0951f 100644
+--- a/src/main/services/agents/services/SessionMessageService.ts
++++ b/src/main/services/agents/services/SessionMessageService.ts
+@@ -34,6 +34,8 @@ export type CreateMessageOptions = {
+   persist?: boolean
+   /** Optional display-safe user content for persistence. When set, this is stored instead of req.content (which may contain security wrappers not meant for display). */
+   displayContent?: string
++  /** Optional. When false (with persist:true), a cancelled stream persists nothing — binary all-or-nothing semantics (used by the boot turn). Defaults to persisting partial text. */
++  persistOnCancel?: boolean
+   /** Images to persist in the user message for UI display (not sent to AI model). */
+   images?: Array<{ data: string; media_type: string }>
+ }
+@@ -279,7 +281,7 @@ export class SessionMessageService extends BaseService {
+               case 'cancelled': {
+                 cleanup()
+                 controller.close()
+-                if (options?.persist) {
++                if (options?.persist && options.persistOnCancel !== false) {
+                   const resolvedSessionId = claudeStream.sdkSessionId || agentSessionId
+                   const partialText = accumulator.getText()
+                   if (partialText) {
+diff --git a/src/main/services/agents/services/SessionService.ts b/src/main/services/agents/services/SessionService.ts
+index 4d9e540..1109747 100644
+--- a/src/main/services/agents/services/SessionService.ts
++++ b/src/main/services/agents/services/SessionService.ts
+@@ -26,6 +26,7 @@ import {
+   taskRunLogsTable
+ } from '../database/schema'
+ import type { AgentModelField } from '../errors'
++import { maybeFireBootTurn } from './BootService'
+ import { builtinSlashCommands } from './claudecode/commands'
+ 
+ const logger = loggerService.withContext('SessionService')
+@@ -189,7 +190,14 @@ export class SessionService extends BaseService {
+     }
+ 
+     const session = this.deserializeJsonFields(result[0])
+-    return await this.getSession(agentId, session.id)
++    const created = await this.getSession(agentId, session.id)
++
++    if (created) {
++      // T1 boot turn: headless, fire-and-forget, binary semantics (BootService)
++      maybeFireBootTurn(created)
++    }
++
++    return created
+   }
+ 
+   async getSession(agentId: string, id: string): Promise<GetAgentSessionResponse | null> {
+-- 
+2.55.0.windows.3
+

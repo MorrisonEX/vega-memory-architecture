@@ -1,0 +1,83 @@
+From 4519cabe3f9c180ff9a11a403b1bd629696b049f Mon Sep 17 00:00:00 2001
+From: Morrison_EX <MorrisonEX@users.noreply.github.com>
+Date: Tue, 3 Nov 2026 16:05:22 +0800
+Subject: [PATCH 7/7] fix(renderer): defer headless reload while the topic is
+ still streaming
+
+Boot turn completion can land mid-stream of the user's first turn
+(session-create race). Force-reloading then replaces messageIdsByTopic
+with a DB snapshot that lacks the live turn (persisted only at turn
+end), tearing the in-flight view. Now: reload immediately when idle,
+otherwise subscribe and reload 3s after the last processing message
+settles, with a 15min safety valve.
+
+Signed-off-by: Morrison_EX <MorrisonEX@users.noreply.github.com>
+---
+ .../src/hooks/agents/useSessionChanged.ts     | 43 +++++++++++++++++--
+ 1 file changed, 40 insertions(+), 3 deletions(-)
+
+diff --git a/src/renderer/src/hooks/agents/useSessionChanged.ts b/src/renderer/src/hooks/agents/useSessionChanged.ts
+index 0be39e5..d88a112 100644
+--- a/src/renderer/src/hooks/agents/useSessionChanged.ts
++++ b/src/renderer/src/hooks/agents/useSessionChanged.ts
+@@ -1,9 +1,41 @@
+-import store, { useAppDispatch } from '@renderer/store'
+-import { newMessagesActions } from '@renderer/store/newMessage'
++import store, { useAppDispatch, type AppDispatch } from '@renderer/store'
++import { newMessagesActions, selectMessagesForTopic } from '@renderer/store/newMessage'
+ import { loadTopicMessagesThunk } from '@renderer/store/thunk/messageThunk'
+ import { buildAgentSessionTopicId } from '@renderer/utils/agentSession'
++import { isMessageProcessing } from '@renderer/utils/messageUtils/is'
+ import { useEffect } from 'react'
+ 
++// [T1修复包B 2026-11-03] headless 广播可能落在同 topic 首轮用户消息仍在流式的窗口内
++//（开机轮 vs 建会话即开问的竞态）。此时强制重载会把 messageIdsByTopic 换成尚不含
++// live 轮（轮末才落库）的 DB 快照，撕裂进行中的画面。改为：topic 空闲才重载。
++const pendingReloadTopics = new Set<string>()
++
++function reloadWhenIdle(dispatch: AppDispatch, topicId: string): void {
++  if (pendingReloadTopics.has(topicId)) return
++  pendingReloadTopics.add(topicId)
++
++  const unsubscribe = store.subscribe(() => {
++    if (selectMessagesForTopic(store.getState(), topicId).some(isMessageProcessing)) {
++      return
++    }
++    unsubscribe()
++    pendingReloadTopics.delete(topicId)
++    // live 轮结束后其持久化是 fire-and-forget 的 DB 写；给写落盘留缓冲，
++    // 再用 DB 快照替换 id 列表，避免刚完成的回复闪没。
++    setTimeout(() => {
++      if (store.getState().messages.currentTopicId === topicId) {
++        void dispatch(loadTopicMessagesThunk(topicId, true))
++      }
++    }, 3000)
++  })
++
++  // 保险阀：订阅不永久挂着（流异常未收尾等场景）。
++  setTimeout(() => {
++    unsubscribe()
++    pendingReloadTopics.delete(topicId)
++  }, 15 * 60 * 1000)
++}
++
+ export function useSessionChanged(agentId: string | undefined, mutate: () => void) {
+   const dispatch = useAppDispatch()
+ 
+@@ -27,7 +59,12 @@ export function useSessionChanged(agentId: string | undefined, mutate: () => voi
+         if (data.headless) {
+           const currentTopicId = store.getState().messages.currentTopicId
+           if (currentTopicId === topicId) {
+-            void dispatch(loadTopicMessagesThunk(topicId, true))
++            const busy = selectMessagesForTopic(store.getState(), topicId).some(isMessageProcessing)
++            if (busy) {
++              reloadWhenIdle(dispatch, topicId)
++            } else {
++              void dispatch(loadTopicMessagesThunk(topicId, true))
++            }
+           }
+         }
+       }
+-- 
+2.55.0.windows.3
+

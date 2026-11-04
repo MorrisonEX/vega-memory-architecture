@@ -1,0 +1,68 @@
+From bc75ea6ec5c5c88a5a4e1ad992e3bdb5a325819a Mon Sep 17 00:00:00 2001
+From: Morrison_EX <MorrisonEX@users.noreply.github.com>
+Date: Tue, 3 Nov 2026 13:09:29 +0800
+Subject: [PATCH 2/7] =?UTF-8?q?fix(renderer):=20=E6=89=A7=E8=A1=8C?=
+ =?UTF-8?q?=E8=AF=A6=E6=83=85=E6=8A=98=E5=8F=A0=E7=BB=84=E4=B8=8D=E5=86=8D?=
+ =?UTF-8?q?=E5=90=9E=E6=8E=89=E4=B8=AD=E9=97=B4=E6=AD=A3=E6=96=87=EF=BC=88?=
+ =?UTF-8?q?=E5=B9=B6=E7=BA=BF3=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+旧 groupCompletedExecutionBlocks 把 [首个...末个执行详情块] 闭区间整体打包，
+中间 MAIN_TEXT 正文被扫进折叠组（计为 N 条消息），用户仅见末尾正文。
+改为仅对 THINKING/TOOL 连续段分组，MAIN_TEXT 留在组外平铺。
+依据：提案 §2.4（2026-11-02 立项）；机制详见 FACT 回复正文可见性规则
+---
+ .../src/pages/home/Messages/Blocks/index.tsx  | 32 +++++++++++++------
+ 1 file changed, 23 insertions(+), 9 deletions(-)
+
+diff --git a/src/renderer/src/pages/home/Messages/Blocks/index.tsx b/src/renderer/src/pages/home/Messages/Blocks/index.tsx
+index 5364cb7..55f4066 100644
+--- a/src/renderer/src/pages/home/Messages/Blocks/index.tsx
++++ b/src/renderer/src/pages/home/Messages/Blocks/index.tsx
+@@ -123,18 +123,32 @@ const groupCompletedExecutionBlocks = (
+     return blocks
+   }
+ 
+-  const firstExecutionIndex = blocks.findIndex(isExecutionDetailBlock)
+-  const lastExecutionIndex = blocks.findLastIndex(isExecutionDetailBlock)
++  // [并线3 2026-11-03] 旧实现将 [首个执行详情块, 末个执行详情块] 闭区间整体打包，
++  // 会把中间的 MAIN_TEXT 正文一并卷入折叠组（显示为"N 条消息"），
++  // 导致用户只能看到最后一个工具调用之后的正文。
++  // 新实现：仅对 THINKING/TOOL 的连续段分组，MAIN_TEXT 保留在组外平铺为正文。
++  const grouped: (MessageBlock[] | MessageBlock)[] = []
++  let executionRun: MessageBlock[] = []
++
++  for (const block of blocks) {
++    if (isExecutionDetailBlock(block)) {
++      executionRun.push(block)
++      continue
++    }
+ 
+-  if (firstExecutionIndex === -1 || lastExecutionIndex === -1) {
+-    return blocks
++    if (executionRun.length > 0) {
++      grouped.push(executionRun)
++      executionRun = []
++    }
++
++    grouped.push(block)
++  }
++
++  if (executionRun.length > 0) {
++    grouped.push(executionRun)
+   }
+ 
+-  return [
+-    ...blocks.slice(0, firstExecutionIndex),
+-    blocks.slice(firstExecutionIndex, lastExecutionIndex + 1),
+-    ...blocks.slice(lastExecutionIndex + 1)
+-  ]
++  return grouped
+ }
+ 
+ const groupSimilarBlocks = (
+-- 
+2.55.0.windows.3
+
