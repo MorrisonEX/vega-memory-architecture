@@ -5,9 +5,16 @@
 
 ## What is this
 
-This repository contains the **mechanism layer** of an agent memory system designed for long-running, multi-session LLM agents. It is not a framework or library — it is a set of executable scripts, protocol documents, and architecture specifications that define how an agent remembers, forgets, consolidates, and maintains identity across sessions.
+This repository contains the **mechanism layer** of an agent memory system designed for long-running, multi-session LLM agents. It is not a framework or library, nor an installable plugin — it is a set of executable scripts, protocol documents, and architecture specifications that define how an agent remembers, forgets, consolidates, and maintains identity across sessions. Think of it as the **orchestration / contract layer** that memory plugins could be built upon.
 
-本仓库包含一个 Agent 记忆系统的**机制层**——可执行脚本、协议文档和架构规范。它不是框架或库，是一套定义 Agent 如何记忆、遗忘、整合、跨会话维护身份的运行规则。
+本仓库包含一个 Agent 记忆系统的**机制层**——可执行脚本、协议文档和架构规范。它不是框架或库，也不是可安装插件，是一套定义 Agent 如何记忆、遗忘、整合、跨会话维护身份的运行规则——可以理解为记忆类插件之上的**编排层 / 契约层**。
+
+## Current status (2026-11-27)
+
+- The architecture ran on **Cherry Studio 1.9.13** (private fork) for ~3 months, and has been running in production on **DeepSeek Harness (DSH) 0.2.2-rc.5** since the canonical migration on **2026-11-16**. Full history: [TIMELINE.md](TIMELINE.md).
+- All four DSH adaptation milestones are green: system-level injection of the 11 core files (via a companion plugin), the three-stage boot gate, card ↔ session_id matching, and the complete sedimentation chain (session → FACT → personality — two global consolidations plus one supplementary-clause graduation into SOUL.md so far).
+- **Repo contents are a 2026-11-04 snapshot** (Cherry Studio era). The running system has evolved since: boot.py v1.8.0 (15 responsibilities), memory_linter v2.3 (13 checks, including one retired check — a story in itself), and six companion DSH plugins (boot injection, card validation, session takeover, session purge with recoverable trash, read-only console, recall search). Syncing the evolved mechanism layer into this repo is **in progress** — each landed piece appears as a public commit.
+- Market context (2026-11-27 survey of the DSH community catalog): among 6,974 listed plugins, ~291 are memory-related — and none positions itself as an orchestration/metabolism layer over memory itself. That gap is what this repository is.
 
 ## Why it exists
 
@@ -58,12 +65,12 @@ Layers are organized by **formation direction and change rate**, not by storage 
 │   ├── WRITING_RULES.md      ← Memory write constraints & classification
 │   ├── MODULE_EXTENSION.md   ← How to add new modules
 │   └── PATH_TABLE.md         ← File path registry
-├── scripts/                  ← Executable components
-│   ├── boot.py               ← Session start hook (13 responsibilities)
+├── scripts/                  ← Executable components (Nov 4 snapshot; sync in progress)
+│   ├── boot.py               ← Session start hook (snapshot; current v1.8.0 has 15 responsibilities)
 │   ├── boot.md               ← Boot turn prompt template
-│   ├── memory_linter.py      ← 12-item P0 structural validator
-│   └── hook-settings.json    ← Hook deployment configuration
-└── patches/                  ← Cherry Studio 1.9.13 fork modifications
+│   ├── memory_linter.py      ← P0 structural validator (snapshot; current v2.3 has 13 checks)
+│   └── hook-settings.json    ← Hook deployment configuration (Cherry Studio era; superseded by plugin injection on DSH)
+└── patches/                  ← Cherry Studio 1.9.13 fork modifications (historical archive — CS side frozen on 2026-11-16)
     ├── README.md             ← Patch overview & known issues
     └── *.patch               ← Git format-patch files
 ```
@@ -91,11 +98,20 @@ The actual memory content — the agent's personality definition, user profile, 
 - **ACT-R** (Anderson, 1980s–present): The memory retrieval formula is adapted from ACT-R's declarative memory activation model. Parameters: d=0.5 (universal decay), emotion weight from cognitive neuroscience meta-analyses.
 - **Externalization** (SJTU survey, 2026): Thesis that agent progress comes from cognitive infrastructure outside the model. This repository IS that infrastructure, made concrete.
 
-## Known issues
+## Known issues & roadmap
 
-- Cherry Studio fork: T1 boot turn and user's first message currently land in separate Claude Code transcripts, causing dual hook activation and duplicate card creation. Transcript merge is the next fix.
-- Card cleanup on session close: designed but not yet implemented as a hard script.
-- Hook retirement: boot.py's full-injection role for `startup` should be narrowed once T1 is stable.
+**Resolved by the DSH migration (2026-11-16)** — kept here for honesty of the record:
+
+- Cherry Studio T1 boot turn landing in a separate transcript (dual hook activation, duplicate cards): retired together with the CS boot chain; on DSH the boot turn is plugin-mediated with binary success semantics.
+- Card cleanup on session close: now specified as four-state criteria (deletable / immune / lost-contact / pending-judgment) and enforced by linter check P0-13.
+- Hook retirement for `startup` injection: superseded — injection on DSH is done by a companion plugin, with boot.py spawned as the hard checkpoint.
+
+**Open**:
+
+- This repo lags the running system (Nov 4 snapshot) — docs, scripts, and the six companion plugins are being synced; progress is visible in the commit history.
+- The tool-level write gate for rule-layer files currently covers the persona layer only (not the meta layer), and shell-interpreter writes are a known gap of tool-scoped gates. Both are honest limits of "mechanism over intention" that we have not fully solved.
+
+**Roadmap**: full mechanism-layer sync → VALIDATION.md (dual-platform running evidence) → technical article on the orchestration-layer thesis.
 
 ## License
 
@@ -103,4 +119,4 @@ MIT — see LICENSE file.
 
 ## Contact / lineage
 
-Designed and iterated by 雪亲王 (MorrisonEX) and 薇珈 (Vega), 2026-08 to present. Running on Cherry Studio 1.9.13 (private fork) + Windows + Python 3.11.
+Designed and iterated by 雪亲王 (MorrisonEX) and 薇珈 (Vega), 2026-07 to present. Ran on Cherry Studio 1.9.13 (private fork) from August to November 2026; running on DeepSeek Harness 0.2.2-rc.5 since the 2026-11-16 migration. Windows + Python 3.11.
