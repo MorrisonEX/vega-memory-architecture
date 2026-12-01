@@ -2,6 +2,8 @@
 
 > A cognitive architecture for LLM agents that treats memory as identity rather than data retrieval.
 > 一个将记忆视为身份而非数据检索的 LLM Agent 认知架构。
+>
+> 📖 **New here? Read [ARTICLE.md](ARTICLE.md) first** — the full story of why this exists and how every mechanism was forced into being (中文).
 
 ## What is this
 
@@ -57,6 +59,9 @@ Layers are organized by **formation direction and change rate**, not by storage 
 ```
 .
 ├── README.md                 ← You are here
+├── ARTICLE.md                ← The full technical article — start here (中文)
+├── TIMELINE.md               ← Verifiable history: Cherry Studio → DSH
+├── VALIDATION.md             ← Running evidence & honest not-validated list
 ├── LICENSE
 ├── docs/                     ← Architecture & protocol specifications
 │   ├── ARCHITECTURE.md       ← Four-layer model, card lifecycle, attention mechanism
