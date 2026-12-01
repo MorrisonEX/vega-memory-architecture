@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "薇珈卡片实时校验",
+    "description": "对 memory/会话层/cards/ 下卡片的每次写入/编辑做实时格式校验，违规文本直接回灌模型上下文，当场修正而不是等下次开机。判据在 memory_linter.py（与开机 P0-14 检查同源，单一权威源）。观察不否决，永不阻塞工具调用。",
+    "detail": "docs/DETAIL.md"
+  }
+}

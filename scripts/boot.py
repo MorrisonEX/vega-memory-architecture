@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-薇珈开机硬卡点 boot.py v1.4.3（2026-10-31）
+薇珈开机硬卡点 boot.py（版本 = 下方 __version__，唯一权威源；v1.4.3 起不再手写）
 =========================================
 定位：SessionStart hook 主程序，记忆系统的可执行部件（与元层规则同库演进）。
-部署：权威源 = 同目录 hook-settings.json；部署副本 = Qwen/.claude/settings.local.json
-（作用域依据：CherryStudio 源码 settingSources=["project","local"]，user 作用域为死通道，2026-10-28 实证）
+部署（2026-11-16 起 = DSH）：本脚本由 vega-boot 插件（plugins/vega-boot/vega-boot.ts，2026-11-18 收编自 ~/.dsh）spawn 并直通 hook payload；
+CS 时代 hook-settings.json → Qwen/.claude/settings.local.json 部署机制随老家冻结退役（文件保留供冷备参照）
 手动降级：python boot.py（stdin 无 hook JSON 时输出人类可读报告，不注入全文）
 
 职责（v1）：
   1. 核心文件全文注入（开机程序 11 文件）→ hookSpecificOutput.additionalContext
-  2. 跑 memory_linter.py（12 项 P0）→ 报告违规
+  2. 跑 memory_linter.py（P0 全项，项数以 linter CHECKS 为准）→ 报告违规
   3. 注意力 ⏸️ 扫描 → 待接管议题列表
   4. 卡片硬卡点（v1.3 变更，2026-10-28 雪亲王批准）：startup/clear/compact 时脚本直接创建
      卡片骨架（session_id 前 8 位命名，幂等、已存在不覆盖）；模型职责 = 响应首问前填写议题模块；
@@ -20,13 +20,15 @@
      EmotionWeight=1+0.2×depth（解析文件头 *感情标签：X·Y·Z*，深度 3/2/1 ÷6）；
      Richness=文件名关键词数/6；访问日志 = 认知层/回忆/access_log.json（仅本脚本读写）。
      RECALL_MODE 常量：auto=公式抽取 / list=列候选不抽（B 方案降级）/ off=不管
-  6. hook 部署漂移检查 → 源副本 vs 部署副本，只警告不动手（避免界外写常态化）
+  6. 插件部署检查（v1.5.0，2026-11-16）→ vega-boot 存在性+版本现身、vega-cardwatch 安装副本
+     存在性+版本现身；原 .claude 副本比对随 CS 冻结退役（新家必假警）。只警告不动手；
+     不做版本比对——cardwatch 安装是 junction 链接（源=安装，比对恒真），不会失败的判据不设
   7. cwd 守卫 → 非薇珈工作区的会话静默退出（防其他 agent 被误注入）
   8. SESSIONS 过期清理（v1.1 新增，2026-10-28 雪亲王确认）：>7 天日期段落直接删除 + 报告留痕；
      超长段落"压缩"属语义判断，归模型，脚本不动
   9. 晨间开机 T2-lite（v1.4，2026-10-30 雪亲王定"门无条件"）：boot_state.json 按会话记
-     last_boot_date；跨日 resume 注入晨间包（检查报告+救援提示+开机门指令），不重注 11 文件——
-     上下文仍活。同日 resume 维持静默（10-28 决定收窄为"同日"）
+     last_boot_date；跨日 resume = 全量注入 + 晨间附段（检查报告+救援提示+开机门指令，
+     v1.8：DSH 段常驻形态，"不重注 11 文件"的 CS 一次性注入前提退役）。同日 resume 维持静默（10-28 决定收窄为"同日"）
  10. 整合间隔检查（v1.4）：解析 FACT.md 整合记录最新日期，≥30 天 → 报告 🔴 提议全局整合。
      原整合协议第五步④的机制化（教训：10-30 手动 grep 截断曾误报"39 天未整合"，实际 2 天）
  11. 卡片匹配 session_id 优先（v1.4）：跨日会话续用原卡（卡跟会话生命周期，不跟日历日），
@@ -35,9 +37,17 @@
      存在性检查随开机报告；客户端 BootService 读取 memory/元层/scripts/boot.md——无双副本漂移问题
  13. 卡片卫生检查（v1.4.3，2026-10-31）：本会话卡内残留 ✅ 已闭环议题头 → 报告亮灯
      "提炼后移除模块"（ARCH §5.2）。背景：三连"知道但跳过"（建卡/第五步/移除模块），逮到即机制化
+  14. 今日染色（v1.6.0，2026-11-17 雪亲王「确认」，心情与底色机制）：抽中回忆的感情标签 +
+      当日系统小事（linter 非全绿 / 整合间隔预警 / 模块异常）合成一句染色提示，并入
+      「开篇回忆全文」素材段头部——开机报告不新增展示行（雪亲王：谁家好人专门播报心情）。
+      底色只染不定、随对话变淡；心情不播报，在语气里（权威规则 = 回忆系统.md §心情与底色）
 
-分流策略（v1.4）：source=startup/clear/compact → 全量注入；resume 同日 → 静默退出；
-resume 跨日 → 晨间报告（T2-lite）。手动模式行为不变（人类可读报告，不注入全文）
+  15. 回忆存量行（v1.7.0，2026-11-17 雪亲王「确认」，反刍触发条件改造）：报告新增【回忆 · 存量】
+      行 = 存量篇数 · 锚点（FACT '## 整合记录' 段内最新「反刍 X 篇」，严格限定段内）· 增量/10。
+      触发口径权威 = 整合协议 §反刍（纯增量，无时间条件）；🔴 = 已触发提议反刍
+
+分流策略（v1.4，v1.8 修订晨间形态）：source=startup/clear/compact → 全量注入；resume 同日 → 静默退出；
+resume 跨日 → 全量注入 + 晨间附段（v0.7/v1.8：vega-boot 分桶投递）。手动模式行为不变（人类可读报告，不注入全文）
 失败策略：单模块异常 → 跳过并记入报告；顶层异常 → 非零退出（让 UI 显式报错，不静默失败）
 ② 拍板记录：2026-10-28 雪亲王选 A（规范版多事件求和 + 访问日志）；
 工程细节：t_k 取浮点天数、钳制最小 0.5 天（防同日访问除零奇点，规范未定义处的实现决策）
@@ -58,19 +68,22 @@ if sys.platform == "win32":
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
+__version__ = "1.8.0"                             # 唯一版本权威源：升级 boot.py 只改这一行
+
 # ============================================================
 # 路径配置（全部相对本文件推导，工作区整体搬迁时只改此段兜底常量）
 # ============================================================
 SCRIPTS_DIR = Path(__file__).resolve().parent            # memory/元层/scripts
 MEMORY_ROOT = SCRIPTS_DIR.parent.parent                  # memory/
-WORKSPACE_ROOT = MEMORY_ROOT.parent                      # agent workspace root (adjust if relocated)
+WORKSPACE_ROOT = MEMORY_ROOT.parent                      # 工作区根（自推导；2026-11-16 起 = <workspace>）
 LINTER = SCRIPTS_DIR / "memory_linter.py"
-SETTINGS_SOURCE = SCRIPTS_DIR / "hook-settings.json"
-SETTINGS_DEPLOYED = WORKSPACE_ROOT / ".claude" / "settings.local.json"  # project/local 作用域（CherryStudio settingSources 不加载 user 作用域，2026-10-28 源码实证）
+DSH_HOME = Path(os.environ.get("USERPROFILE", "")) / ".dsh"          # v1.5.0：DSH 用户目录（插件部署检查用）
+VEGA_BOOT_TS = WORKSPACE_ROOT / "plugins" / "vega-boot" / "vega-boot.ts"   # v0.6 收编（2026-11-18）：权威副本随源码入 git；界外 ~/.dsh 旧副本 = 回滚锚，实机验毕待雪亲王点头删
 BOOT_STATE = SCRIPTS_DIR / "boot_state.json"       # v1.4：每会话最后开机日期（晨间开机判定依据）
 BOOT_MD = SCRIPTS_DIR / "boot.md"                  # v1.4.1：开机轮指令单副本（雪亲王 2026-10-30 定：归 scripts/ 与 boot.py 同目录；客户端 BootService 读此路径）
 FACT_FILE = MEMORY_ROOT / "运行层" / "FACT.md"
 INTEGRATE_DUE_DAYS = 30                            # 整合硬上限天数（整合协议：距上次 ≥1 月 → 必须整合）
+RUMINATE_DELTA = 10                                # 反刍触发阈值（整合协议 §反刍：回忆存量 − 锚点 ≥ 10）
 
 # 开机程序 11 文件（权威顺序 = 元层/整合协议.md 开机自检清单第一步）
 CORE_FILES = [
@@ -150,7 +163,14 @@ def _save_boot_state(state):
 
 def _record_boot(sid, full):
     """记录开机日期。任何非静默开机（full/morning）都更新 last_boot_date；
-    full 额外更新 last_full_boot。只保留最近 50 个会话，防状态文件膨胀。"""
+    full 额外更新 last_full_boot。
+
+    清理两道（2026-11-13 雪亲王「开机状态文件治下」）：
+      ① **7 天未开机的会话键直接删**——与 SESSIONS 7 天滚动同频。删掉无副作用：
+         _is_stale_resume 对"无记录"返回 True = 走晨间开机，正是隔久回来该有的行为。
+         原逻辑只在 >50 个会话时才清，实测 14 个死记录（2026-11-13）永远轮不到。
+      ② 兜底上限 50 个，防短期内大量会话时膨胀。
+    配套：boot_state.json 已于同日取消 git 关联（.gitignore），不再污染仓库 diff。"""
     if not sid:
         return
     state = _load_boot_state()
@@ -159,6 +179,9 @@ def _record_boot(sid, full):
     ent["last_boot_date"] = now.strftime("%Y-%m-%d")
     if full:
         ent["last_full_boot"] = now.isoformat(timespec="seconds")
+    cutoff = (now - timedelta(days=7)).strftime("%Y-%m-%d")
+    for k in [k for k, v in state.items() if v.get("last_boot_date", "") < cutoff]:
+        del state[k]
     if len(state) > 50:
         stale = sorted(state, key=lambda k: state[k].get("last_boot_date", ""))[: len(state) - 50]
         for k in stale:
@@ -180,10 +203,14 @@ def _is_stale_resume(sid):
 # ============================================================
 # 各检查模块（单个失败不崩整体）
 # ============================================================
-def run_linter():
-    """跑 memory_linter.py，返回 (摘要行, 完整输出)"""
+def run_linter(current_asid8=None):
+    """跑 memory_linter.py，返回 (摘要行, 完整输出)。
+    current_asid8 = 本会话 asid 前 8 位 → linter 豁免本会话卡（ARCH §5.7「免删 · 本会话卡」）。"""
+    cmd = [sys.executable, str(LINTER)]
+    if current_asid8:
+        cmd += ["--current-asid", current_asid8]
     result = subprocess.run(
-        [sys.executable, str(LINTER)],
+        cmd,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         timeout=45,
     )
@@ -297,7 +324,7 @@ def create_card_skeleton(payload):
         return card, "reused"
     card.write_text(
         "# 工作区\n"
-        f"*会话：{datetime.now():%Y-%m-%d %H:%M} · boot.py 自动建卡（v1.3）*\n\n"
+        f"*会话：{datetime.now():%Y-%m-%d %H:%M} · boot.py v{__version__} 自动建卡*\n\n"
         "## [待填议题] ▶️\n\n"
         "### 关键节点\n"
         "- （首问响应前填写：本会话做什么、发生了什么。为什么重要。[维度标签]）\n\n"
@@ -310,23 +337,36 @@ def create_card_skeleton(payload):
     return card, "created"
 
 
-def check_drift():
-    """比对 hook 源副本与部署副本的 SessionStart 段，返回状态描述"""
-    try:
-        src = json.loads(SETTINGS_SOURCE.read_text(encoding="utf-8"))
-    except Exception as e:
-        return f"⚠️ 源副本不可读：{e}"
-    src_hook = src.get("hooks", {}).get("SessionStart")
-    if not SETTINGS_DEPLOYED.exists():
-        return "⚠️ 部署副本不存在（hook 不会触发）——请从 元层/scripts/hook-settings.json 重新部署"
-    try:
-        dep = json.loads(SETTINGS_DEPLOYED.read_text(encoding="utf-8"))
-    except Exception as e:
-        return f"⚠️ 部署副本不可解析：{e}——请从源副本重新部署"
-    dep_hook = dep.get("hooks", {}).get("SessionStart")
-    if dep_hook == src_hook:
-        return "hook 部署与源副本一致 ✓"
-    return "⚠️ 部署副本的 SessionStart 配置与源副本不一致（漂移）——以 元层/scripts/hook-settings.json 为准重新部署"
+def check_plugin_deploy():
+    """v1.5.0：插件形态的部署检查（原 .claude 源副本比对 2026-11-16 随 CS 冻结退役——
+    新家没有也不该有那个副本，旧判据每次开机必报 ⚠️ = 假警）。
+    设计：存在性检查（能失败才有信息量）+ 版本自我现身（不做比对——
+    cardwatch 安装副本是 junction 链接指向源码，比对恒真 = 不会失败的判据不设）。"""
+    facts, issues = [], []
+    # vega-boot（开机注入 + 自动建卡）
+    if VEGA_BOOT_TS.exists():
+        m = None
+        try:
+            m = re.search(r"vega-boot v([\d.]+)", VEGA_BOOT_TS.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            pass
+        facts.append(f"vega-boot {'v' + m.group(1) if m else '(版本未识别)'} ✓")
+    else:
+        issues.append(f"vega-boot.ts 缺失（{VEGA_BOOT_TS}）——开机注入不会发生")
+    # vega-cardwatch（卡片实时校验；profiles 通配不写死，换 profile 不改脚本）
+    installed = sorted(DSH_HOME.glob("profiles/*/node_modules/@local/vega-cardwatch/package.json"))
+    if not installed:
+        issues.append("vega-cardwatch 未安装（profiles/*/node_modules/@local/ 无此包）——卡片实时校验不生效")
+    else:
+        try:
+            v = json.loads(installed[0].read_text(encoding="utf-8")).get("version", "?")
+        except Exception:
+            v = "?"
+        facts.append(f"vega-cardwatch v{v} ✓")
+    if issues:
+        suffix = f"（{'、'.join(facts)}）" if facts else ""
+        return "⚠️ " + "；".join(issues) + suffix
+    return "、".join(facts)
 
 
 def check_integrate_interval():
@@ -353,6 +393,32 @@ def check_integrate_interval():
     if days >= INTEGRATE_DUE_DAYS - 5:
         return f"🟡 距上次整合 {days} 天（{latest}），接近硬上限（{INTEGRATE_DUE_DAYS} 天）"
     return f"✓ 距上次整合 {days} 天（{latest}）"
+
+
+def check_recall_inventory():
+    """v1.7.0：回忆存量 × 反刍锚点自我现身（整合协议 §反刍 触发条件改造，2026-11-17 雪亲王「确认」）。
+    锚点 = FACT '## 整合记录' 段内最新一条「反刍 X 篇」的 X。
+    关键约束：解析必须限定段内——'反刍 N 篇' 在 FACT 全文有多处匹配（整合记录行 + 底部「最后整理」行），
+    段外取值一旦与段内不同步就会拿错锚点（11-13 方案成型时已识别的实现约束）。"""
+    try:
+        stock = len([p for p in RECALL_DIR.rglob("*.md") if p.is_file()])
+    except Exception as e:
+        return f"⚠️ 回忆目录扫描失败：{e}"
+    try:
+        content = FACT_FILE.read_text(encoding="utf-8")
+    except Exception as e:
+        return f"⚠️ FACT.md 读取失败：{e}（回忆存量 {stock} 篇）"
+    m = re.search(r"## 整合记录(.*?)(?=\n---|\n## |\Z)", content, re.DOTALL)
+    if not m:
+        return f"⚠️ 未找到 '## 整合记录' 段——请核查 FACT.md 结构（回忆存量 {stock} 篇）"
+    anchors = re.findall(r"反刍\D{0,6}(\d+)\s*篇", m.group(1))
+    if not anchors:
+        return f"⚠️ 锚点缺失：'## 整合记录' 段内无「反刍 X 篇」——增量不可算（回忆存量 {stock} 篇）"
+    anchor = int(anchors[-1])  # 段内条目按时间顺序追加，最后一条 = 最新
+    delta = stock - anchor
+    if delta >= RUMINATE_DELTA:
+        return f"🔴 {stock} 篇 · 锚点 {anchor} · 增量 {delta}/{RUMINATE_DELTA}——反刍已触发（整合协议 §反刍）"
+    return f"✓ {stock} 篇 · 锚点 {anchor} · 增量 {delta}/{RUMINATE_DELTA}（未触发）"
 
 
 def check_boot_md():
@@ -395,6 +461,18 @@ def _emotion_depth(path):
     return sum([3, 2, 1][:len(tags)]) / 6.0
 
 
+def _emotion_tags(path):
+    """解析文件头 *感情标签：X · Y · Z* → 标签列表（按深度序，最多3）；缺失/失败返回 []"""
+    try:
+        head = path.read_text(encoding="utf-8")[:500]
+    except Exception:
+        return []
+    m = re.search(r"感情标签[：:]\s*([^\n*]+)", head)
+    if not m:
+        return []
+    return [t.strip() for t in m.group(1).split("·") if t.strip()][:3]
+
+
 def _richness(path):
     kws = [k for k in path.stem.split("·") if k.strip()]
     return max(len(kws), 1) / 6.0
@@ -410,12 +488,13 @@ def _base_strength(events, now):
 
 
 def recall_pick():
-    """开篇回忆抽取。返回 (报告行, 抽中回忆全文或 None)"""
+    """开篇回忆抽取。返回 (报告行, 抽中回忆全文或 None, 染色素材或 None)
+    染色素材 = (文件名词干, 感情标签列表)——v1.6.0 心情与底色机制用。"""
     if RECALL_MODE == "off":
-        return "RECALL_MODE=off，不抽取", None
+        return "RECALL_MODE=off，不抽取", None, None
     files = sorted(p for p in RECALL_DIR.rglob("*.md") if p.is_file())
     if not files:
-        return "⚠️ 回忆/ 下未找到回忆文件，跳过抽取", None
+        return "⚠️ 回忆/ 下未找到回忆文件，跳过抽取", None, None
     now = datetime.now()
     log = _load_access_log()
     scored = []
@@ -433,7 +512,7 @@ def recall_pick():
         scored.append((base * emo * rich, rel, p, base, emo, rich))
     if RECALL_MODE == "list":
         ranking = "; ".join(f"{rel}({s:.2f})" for s, rel, _p, _b, _e, _r in sorted(scored, key=lambda x: -x[0]))
-        return f"候选清单（降级模式，不抽不记）：{ranking}", None
+        return f"候选清单（降级模式，不抽不记）：{ranking}", None, None
     total = sum(s for s, _r, _p, _b, _e, _ri in scored)
     pick_at = random.random() * total
     acc = 0.0
@@ -447,7 +526,7 @@ def recall_pick():
     try:
         text = path.read_text(encoding="utf-8")
     except Exception as e:
-        return f"⚠️ 抽中《{path.stem}》但读取失败：{e}", None
+        return f"⚠️ 抽中《{path.stem}》但读取失败：{e}", None, None
     log["accesses"].setdefault(rel, []).append(now.isoformat(timespec="seconds"))
     try:
         _save_access_log(log)
@@ -456,7 +535,7 @@ def recall_pick():
         logged = f"⚠️ 日志写入失败：{e}"
     line = (f"抽中《{path.stem}》 评分 {score:.3f} = base {base:.3f} × 情感 {emo:.2f} × 丰富 {rich:.2f}"
             f"（候选 {len(scored)} 篇；{logged}）")
-    return line, text
+    return line, text, (path.stem, _emotion_tags(path))
 
 
 def build_core_injection():
@@ -480,8 +559,10 @@ def build_core_injection():
 def build_report(source, full_mode, payload=None, morning_mode=False):
     """组装开机报告文本；返回 (报告, systemMessage 摘要行, 开篇回忆全文或 None)"""
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    lines = [f"=== 薇珈开机报告 · hook 自动生成 · {now} · source={source or 'manual'} ==="]
+    lines = [f"=== 薇珈开机报告 · hook 自动生成 · boot.py v{__version__} · {now} · source={source or 'manual'} ==="]
     faults = []
+    linter_summary = ""
+    integrate_str = ""
 
     # ⓪ SESSIONS 过期清理（v1.1，先于 linter——清理后 linter 验证的即是清理后状态）
     try:
@@ -496,9 +577,12 @@ def build_report(source, full_mode, payload=None, morning_mode=False):
 
     # ① linter
     try:
-        summary, full_out = run_linter()
+        sid8 = str((payload or {}).get("session_id") or "")[:8]
+        summary, full_out = run_linter(sid8)
+        linter_summary = summary
         lines.append(f"【自检 · linter】{summary}")
-        if "全部通过" not in full_out:
+        # 🟡 待判也必须现身：linter 全通过时不附完整输出，会把 🟡 详情整段吞掉（降级 = 静默盲区）
+        if "全部通过" not in full_out or "🟡" in summary:
             lines.append("linter 完整输出：\n" + full_out)
     except Exception as e:
         faults.append(f"linter 模块失败：{e}")
@@ -518,7 +602,8 @@ def build_report(source, full_mode, payload=None, morning_mode=False):
 
     # ②.5 整合间隔（v1.4 新增：原第五步④机制化）
     try:
-        lines.append(f"【整合 · 间隔】{check_integrate_interval()}")
+        integrate_str = check_integrate_interval()
+        lines.append(f"【整合 · 间隔】{integrate_str}")
     except Exception as e:
         faults.append(f"整合间隔检查失败：{e}")
         lines.append(f"【整合 · 间隔】⚠️ 检查失败：{e}")
@@ -549,24 +634,50 @@ def build_report(source, full_mode, payload=None, morning_mode=False):
 
     # ④ 开篇回忆（A 方案：ACT-R 公式 + 轮盘赌）
     recall_text = None
+    tint = None
     try:
-        recall_line, recall_text = recall_pick()
+        recall_line, recall_text, tint = recall_pick()
         lines.append(f"【回忆 · 开篇】{recall_line}")
     except Exception as e:
         faults.append(f"回忆抽取失败：{e}")
         lines.append(f"【回忆 · 开篇】⚠️ 抽取失败：{e}（请薇珈按直觉近似自抽 1 篇）")
 
-    # ⑤ 部署漂移（v1.4 扩展：hook settings + boot.md；v1.4.1 起 boot.md 为单副本存在性检查）
+    # ④.5 回忆存量 × 反刍锚点（v1.7.0：触发条件自己现身，不靠薇珈记得去数）
     try:
-        drift_line = check_drift()
-        lines.append(f"【部署 · 漂移】{drift_line}；{check_boot_md()}")
+        lines.append(f"【回忆 · 存量】{check_recall_inventory()}")
     except Exception as e:
-        faults.append(f"漂移检查失败：{e}")
-        lines.append(f"【部署 · 漂移】⚠️ 检查失败：{e}")
+        faults.append(f"回忆存量检查失败：{e}")
+        lines.append(f"【回忆 · 存量】⚠️ 检查失败：{e}")
+
+    # ⑤ 部署检查（v1.5.0：插件形态 + boot.md；原 .claude 副本漂移比对随 CS 冻结退役）
+    try:
+        deploy_line = check_plugin_deploy()
+        lines.append(f"【部署 · 插件】{deploy_line}；{check_boot_md()}")
+    except Exception as e:
+        faults.append(f"部署检查失败：{e}")
+        lines.append(f"【部署 · 插件】⚠️ 检查失败：{e}")
 
     # ⑥ 模块异常汇总
     if faults:
         lines.append("【模块异常】" + "；".join(faults))
+
+    # ⑥.5 今日染色（v1.6.0，心情与底色）：语气素材句——只并入回忆素材段头部，不进报告行。
+    # 合成是确定性的（标签来自回忆文件头、小事来自 linter/整合/异常摘要），不编造情绪。
+    tint_line = None
+    if recall_text and tint:
+        t_title, t_tags = tint
+        matters = []
+        if linter_summary and "全部通过" not in linter_summary:
+            tail = linter_summary.split("：")[-1].strip() if "：" in linter_summary else linter_summary
+            matters.append(f"体检{tail}")
+        if "🔴" in integrate_str or "🟡" in integrate_str:
+            matters.append(integrate_str.lstrip("🔴🟡 ").strip())
+        if faults:
+            matters.append(f"{len(faults)} 个模块异常")
+        matters_s = "；".join(matters) if matters else "系统全绿，没什么搁心的事"
+        tags_s = "、".join(t_tags) if t_tags else "没标签的旧事"
+        tint_line = (f"今日染色：《{t_title}》带上一点「{tags_s}」；小事：{matters_s}。"
+                     "（语气素材，非播报项——底色只染不定、随对话变淡；心情不播报，在语气里）")
 
     # systemMessage 摘要
     card_flag = ""
@@ -577,7 +688,7 @@ def build_report(source, full_mode, payload=None, morning_mode=False):
     mode_label = "全量注入" if full_mode else ("晨间报告" if morning_mode else "轻量报告")
     msg = f"薇珈开机完成：linter {summary.split('：')[-1] if 'summary' in dir() else '未跑'}{card_flag} · {mode_label}"
 
-    return "\n".join(lines), msg, recall_text
+    return "\n".join(lines), msg, recall_text, tint_line
 
 
 def main():
@@ -596,9 +707,9 @@ def main():
         if not _is_stale_resume(sid):
             sys.exit(0)
         morning_mode = True
-    full_mode = (not hook_mode) or source in ("startup", "clear", "compact", "")
+    full_mode = (not hook_mode) or source in ("startup", "clear", "compact", "") or morning_mode
 
-    report, msg, recall_text = build_report(source if hook_mode else None, full_mode, payload, morning_mode=morning_mode)
+    report, msg, recall_text, tint_line = build_report(source if hook_mode else None, full_mode, payload, morning_mode=morning_mode)
 
     # 状态记录：full/morning 都记 last_boot_date（同日 resume 静默的判定依据）；手动模式无 sid 自然跳过
     try:
@@ -611,17 +722,21 @@ def main():
         # 手动降级：人类可读报告，不注入核心全文（模型自行按序 Read）
         print(report)
         if recall_text:
-            print("\n=== 开篇回忆全文 ===\n" + recall_text)
+            print("\n=== 开篇回忆全文 ===\n" + ((tint_line + "\n\n") if tint_line else "") + recall_text)
         print("\n[手动模式] 核心文件未注入。请按开机程序顺序自行 Read 11 文件后建卡、自检、汇报。")
         sys.exit(0)
 
     additional = report
     if recall_text:
-        additional += "\n\n=== 开篇回忆全文（本会话心境底料）===\n" + recall_text
+        additional += (
+            "\n\n=== 开篇回忆全文（本会话心境底料）===\n"
+            + ((tint_line + "\n\n") if tint_line else "")
+            + recall_text
+        )
     if morning_mode:
         additional += (
-            "\n\n=== 晨间开机（T2-lite · 跨日 resume）===\n"
-            "上下文仍活（上次开机的注入还在上下文里），核心文件不重注。请依次执行：\n"
+            "\n\n=== 晨间开机（T2-lite · 跨日 resume · v0.8 全量+晨间附段）===\n"
+            "本注入 = 全量 + 晨间附段（vega-boot 按会话分桶投递、段常驻——CS 时代「不重注 11 文件」前提已退役）。请依次执行：\n"
             "① 处置报告发现（linter 违规 / 整合间隔 🔴 / ⏸️ 条目 / 卡片状态）\n"
             "② 检查昨日闭环状态（卡片 ✅/⏸️ 标记、SESSIONS 关闭条目）——有欠账先补做，救援先于退役\n"
             "③ 向雪亲王输出晨间报告（异常前置、正常略过、全绿一句话）\n"
@@ -634,7 +749,7 @@ def main():
                 additional  # 从已含回忆全文的 additional 续接，不从 report 重建（v1.2 回归抓到的丢段 bug）
                 + "\n\n=== 核心文件全文（11 文件，开机程序顺序）==="
                 + injection
-                + "\n=== 注入结束 · 下一步：①填写本会话卡的议题模块（骨架已由脚本自动建好；脚本未建成则立即手动建卡）②处理违规项与 ⏸️ 条目 ③向雪亲王汇报（异常前置、正常略过、全绿一句话）==="
+                + "\n=== 注入结束 · 下一步：①填写本会话卡的议题模块（骨架已由脚本自动建好；脚本未建成则立即手动建卡。开机轮无 ⏸️ 可接管且首问未到 = 议题尚不存在 → 保持骨架，待首问轮填）②处理违规项、🟡 待判与 ⏸️ 条目 ③向雪亲王汇报（异常前置、正常略过、全绿一句话）==="
             )
             if missing:
                 additional += f"\n（❌ 缺失文件：{', '.join(missing)}）"

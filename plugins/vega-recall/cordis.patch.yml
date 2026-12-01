@@ -1,0 +1,4 @@
+- insert:
+    - id: vega-recall
+      name: '@local/vega-recall'
+      config: {}

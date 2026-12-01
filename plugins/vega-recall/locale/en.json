@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Vega Recall Search",
+    "description": "Search entry for Vega's episodic memory library: the vega_recall tool ranks memories by three-channel hits (filename keywords, head emotion tags, body grep) with per-channel attribution and YYYY-MM facet filter. Read-only data layer recall_search.py.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@local/vega-recall",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Search entry for the Vega episodic memory library (认知层/回忆/): three-channel hits (filename keywords = the 6-keyword feature vector, head emotion tags with bidirectional substring, body grep) ranked by a weighted sum with per-channel attribution reasons, plus YYYY-MM time facet filter. Data layer = memory/元层/scripts/recall_search.py (read-only, reuses boot.py tag/access-log parsers). Completes the third memory usage mode beside boot's opening draw and in-conversation association. No client UI, no writes.",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale",
+    "docs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

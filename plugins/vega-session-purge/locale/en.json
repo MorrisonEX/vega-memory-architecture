@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Vega session purge",
+    "description": "Registers the vega_session_purge tool: the DSH GUI can only archive sessions, never delete them. This plugin completes the job — session data and projcache move into a recoverable trash dir (~/.dsh/vega-session-trash/), and ids are removed through the official workspaceRegistry API (no workspace.json surgery, no races). Only archived and orphaned sessions can be deleted; live and unarchived listed sessions are refused.",
+    "detail": "docs/DETAIL.md"
+  }
+}

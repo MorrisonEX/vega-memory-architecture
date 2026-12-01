@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <!-- 卡片主体：圆角卡 + 两行文字条 -->
+  <rect x="7" y="6" width="20" height="24" rx="3" fill="#334155"/>
+  <rect x="10.5" y="11" width="13" height="2.2" rx="1.1" fill="#94a3b8"/>
+  <rect x="10.5" y="16" width="9" height="2.2" rx="1.1" fill="#94a3b8"/>
+  <!-- 校验勾：卡片右下角，扁平描边 -->
+  <path d="M11.5 23.8 L15.6 27.6 L24.2 17.9" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 织女星四芒星：薇珈签名，右上角 -->
+  <path d="M28.6 3.2 L29.9 6.4 L33.1 7.7 L29.9 9 L28.6 12.2 L27.3 9 L24.1 7.7 L27.3 6.4 Z" fill="#d97706"/>
+</svg>

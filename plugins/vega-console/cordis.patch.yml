@@ -1,0 +1,4 @@
+- insert:
+    - id: vega-console
+      name: '@local/vega-console'
+      config: {}

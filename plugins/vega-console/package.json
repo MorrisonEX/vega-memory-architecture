@@ -1,0 +1,30 @@
+{
+  "name": "@local/vega-console",
+  "version": "0.3.5",
+  "private": true,
+  "type": "module",
+  "description": "Read-only status console for the Vega memory system: a settings page (plus a composer-dock button and overlay) that renders attention state, per-card/session six-state viewer, linter 13-check details, metabolism gauges (integration interval, recall inventory), observation-period countdowns, file-size headroom and today's mood tint. All data comes from spawning memory/元层/scripts/console_data.py, which reuses memory_linter.py and boot.py as libraries. Zero write operations, zero agent tools, no token cost.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "docs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [],
+      "platform": "web"
+    }
+  }
+}

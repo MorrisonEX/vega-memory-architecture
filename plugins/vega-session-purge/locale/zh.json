@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "薇珈会话清道夫",
+    "description": "注册 vega_session_purge 工具：DSH GUI 只能归档不能删会话，本插件补齐完全删除——数据移入 ~/.dsh/vega-session-trash/ 回收站（可还原），名单经官方 workspaceRegistry API 摘除（零 workspace.json 手术、零竞态）。只删已归档与孤儿残留，活跃会话与在册未归档会话一律拒绝。",
+    "detail": "docs/DETAIL.md"
+  }
+}

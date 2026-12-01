@@ -1,0 +1,30 @@
+{
+  "name": "@local/vega-session-purge",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Unified session deletion for DSH (the GUI only archives): sidebar menu + confirm dialog and an agent tool, one deletion core that moves session data and projcache into a recoverable trash dir, cascades subagent descendants, and removes ids via the official workspaceRegistry API.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "docs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [],
+      "platform": "web"
+    }
+  }
+}

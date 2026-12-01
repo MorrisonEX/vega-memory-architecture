@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Vega Console",
+    "description": "Read-only status console for the Vega memory system: attention, per-card six-state viewer (with liveness signals), 13-check linter details, metabolism gauges, observation-period countdowns, file-size headroom and today's mood tint. Data aggregated by console_data.py reusing linter/boot.py criteria. Purely read-only, registers no agent tools, zero token cost. Entries: settings page card + composer dock star button.",
+    "detail": "docs/DETAIL.md"
+  }
+}

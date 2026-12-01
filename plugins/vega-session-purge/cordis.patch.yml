@@ -1,0 +1,4 @@
+- insert:
+    - id: vega-session-purge
+      name: '@local/vega-session-purge'
+      config: {}

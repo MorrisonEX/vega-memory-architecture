@@ -1,0 +1,24 @@
+{
+  "name": "@local/vega-handover",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Entry-granular takeover tool for the Vega memory system: lists paused (⏸️) agenda entries, asks the user with a native multi-select card, then executes the full ARCH §5.6 bookkeeping via takeover.py.",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale",
+    "docs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

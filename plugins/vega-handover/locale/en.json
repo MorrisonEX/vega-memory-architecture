@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Vega handover",
+    "description": "Registers the vega_takeover tool: lists paused (⏸️) agenda entries at entry granularity, presents a native multi-select card, then runs the full takeover bookkeeping via takeover.py (move the agenda module into the session card, strip it from the old card, delete the old card when empty, flip attention ⏸️→🔵). Display granularity equals bookkeeping granularity by construction. Logic lives in memory/元层/scripts/takeover.py (26-case sandbox verified); the plugin is a thin shell.",
+    "detail": "docs/DETAIL.md"
+  }
+}

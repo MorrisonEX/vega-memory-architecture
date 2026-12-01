@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <!-- 老卡（左，暗）→ 新卡（右，亮）：接管搬运 -->
+  <rect x="3" y="8" width="14" height="18" rx="2.5" fill="#475569"/>
+  <rect x="5.5" y="12" width="9" height="2" rx="1" fill="#94a3b8"/>
+  <rect x="5.5" y="16.5" width="6.5" height="2" rx="1" fill="#94a3b8"/>
+  <rect x="19" y="8" width="14" height="18" rx="2.5" fill="#334155"/>
+  <rect x="21.5" y="12" width="9" height="2" rx="1" fill="#34d399"/>
+  <rect x="21.5" y="16.5" width="6.5" height="2" rx="1" fill="#34d399"/>
+  <!-- 搬运箭头：老卡 → 新卡 -->
+  <path d="M13 29.5 L23 29.5 M20 26.8 L23.4 29.5 L20 32.2" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 织女星四芒星：薇珈签名，右上角 -->
+  <path d="M30.6 1.8 L31.7 4.6 L34.5 5.7 L31.7 6.8 L30.6 9.6 L29.5 6.8 L26.7 5.7 L29.5 4.6 Z" fill="#d97706"/>
+</svg>

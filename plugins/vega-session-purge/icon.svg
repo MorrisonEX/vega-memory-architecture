@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <!-- 会话列表行：两行留存 + 一行被扫走 -->
+  <rect x="4" y="7" width="22" height="5" rx="2.5" fill="#334155"/>
+  <rect x="4" y="15" width="22" height="5" rx="2.5" fill="#334155"/>
+  <rect x="4" y="23" width="14" height="5" rx="2.5" fill="#64748b" opacity="0.55"/>
+  <!-- 扫除箭头：右下，扁平描边 -->
+  <path d="M20 25.5 L29 25.5 M26 22.2 L29.6 25.5 L26 28.8" fill="none" stroke="#f87171" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 回收站底线：删了也能捞回来 -->
+  <path d="M18 31.5 L31 31.5" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- 织女星四芒星：薇珈签名，右上角 -->
+  <path d="M30.2 2.2 L31.3 5 L34.1 6.1 L31.3 7.2 L30.2 10 L29.1 7.2 L26.3 6.1 L29.1 5 Z" fill="#d97706"/>
+</svg>

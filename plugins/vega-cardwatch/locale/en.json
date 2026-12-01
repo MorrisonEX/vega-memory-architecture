@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Vega card watch",
+    "description": "Validates memory card format in real time after each write or edit to session cards under memory/会话层/cards/, feeding violations straight back to the model. Judgment logic lives in memory_linter.py, shared with the P0-14 boot check (single source of truth). Never blocks or rewrites tool calls.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,4 @@
+- insert:
+    - id: vega-handover
+      name: '@local/vega-handover'
+      config: {}
