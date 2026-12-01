@@ -55,6 +55,10 @@ Information flow (bidirectional):
 
 Layers are organized by **formation direction and change rate**, not by storage type. This is the key difference from CoALA's episodic/semantic/procedural taxonomy.
 
+![Four layers + meta layer](assets/diagrams/four-layers.png)
+
+![The metabolism cycle](assets/diagrams/metabolism-cycle.png)
+
 ## Repository structure
 
 ```

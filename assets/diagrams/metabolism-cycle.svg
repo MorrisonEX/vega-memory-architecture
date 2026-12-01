@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+  <rect width="1600" height="1000" fill="#0d1117"/>
+  <text x="800" y="60" fill="#e6edf3" font-size="34" font-weight="700" text-anchor="middle">代谢循环 · 从经历到人格，再回到经历</text>
+  <text x="800" y="94" fill="#8b949e" font-size="18" text-anchor="middle">The metabolism cycle: experience → memory / knowledge / lessons → personality → behavior</text>
+
+  <!-- row 1 -->
+  <rect x="90" y="150" width="300" height="96" rx="12" fill="#33230f" stroke="#d29922" stroke-width="2"/>
+  <text x="240" y="192" fill="#e3b341" font-size="23" font-weight="700" text-anchor="middle">会话经历</text>
+  <text x="240" y="222" fill="#8b949e" font-size="15" text-anchor="middle">session experience（最活跃层）</text>
+
+  <rect x="480" y="150" width="280" height="96" rx="12" fill="#33230f" stroke="#d29922" stroke-width="2"/>
+  <text x="620" y="192" fill="#e3b341" font-size="23" font-weight="700" text-anchor="middle">注意力卡片</text>
+  <text x="620" y="222" fill="#8b949e" font-size="15" text-anchor="middle">card · 关键节点带维度标签</text>
+
+  <rect x="850" y="150" width="280" height="96" rx="12" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+  <text x="990" y="192" fill="#a5d6ff" font-size="23" font-weight="700" text-anchor="middle">闭环提取</text>
+  <text x="990" y="222" fill="#8b949e" font-size="15" text-anchor="middle">议题 ✅ 时按维度分流</text>
+
+  <path d="M 390 198 L 470 198" stroke="#8b949e" stroke-width="4" marker-end="url(#g)"/>
+  <path d="M 760 198 L 840 198" stroke="#8b949e" stroke-width="4" marker-end="url(#g)"/>
+
+  <!-- branches to three stores (left edges at x=1240) -->
+  <path d="M 1130 180 C 1190 180 1190 302 1230 302" stroke="#8b949e" stroke-width="3" fill="none" marker-end="url(#g)"/>
+  <path d="M 1130 198 C 1190 198 1190 472 1230 472" stroke="#8b949e" stroke-width="3" fill="none" marker-end="url(#g)"/>
+  <path d="M 1130 216 C 1190 216 1190 642 1230 642" stroke="#8b949e" stroke-width="3" fill="none" marker-end="url(#g)"/>
+  <text x="1150" y="262" fill="#8b949e" font-size="14">体验</text>
+  <text x="1150" y="352" fill="#8b949e" font-size="14">认知</text>
+  <text x="1150" y="560" fill="#8b949e" font-size="14">行为规则</text>
+
+  <!-- three stores, right edge 1490 -->
+  <rect x="1240" y="260" width="250" height="84" rx="12" fill="#12233b" stroke="#58a6ff" stroke-width="2"/>
+  <text x="1365" y="296" fill="#a5d6ff" font-size="21" font-weight="700" text-anchor="middle">回忆（体验）</text>
+  <text x="1365" y="322" fill="#8b949e" font-size="14" text-anchor="middle">ACT-R 情感加权抽取</text>
+
+  <rect x="1240" y="430" width="250" height="84" rx="12" fill="#12233b" stroke="#58a6ff" stroke-width="2"/>
+  <text x="1365" y="466" fill="#a5d6ff" font-size="21" font-weight="700" text-anchor="middle">知识库（认知）</text>
+  <text x="1365" y="492" fill="#8b949e" font-size="14" text-anchor="middle">结论 / 方法 / 锚点</text>
+
+  <rect x="1240" y="600" width="250" height="84" rx="12" fill="#122b21" stroke="#3fb950" stroke-width="2"/>
+  <text x="1365" y="636" fill="#7ee2a8" font-size="21" font-weight="700" text-anchor="middle">FACT（教训）</text>
+  <text x="1365" y="662" fill="#8b949e" font-size="14" text-anchor="middle">先过预测误差三层基线</text>
+
+  <!-- rumination: recall -> FACT, bypassing KB on the right -->
+  <path d="M 1490 302 L 1530 302 L 1530 642 L 1500 642" stroke="#3fb950" stroke-width="3" stroke-dasharray="8 5" fill="none" marker-end="url(#gr)"/>
+  <text x="1552" y="472" fill="#7ee2a8" font-size="15" text-anchor="middle" transform="rotate(90 1552 472)">反刍：跨回忆模式 ≥3 次 → 新教训</text>
+
+  <!-- FACT -> supplementary -->
+  <path d="M 1240 660 C 1100 700 1100 790 1010 790" stroke="#3fb950" stroke-width="4" fill="none" marker-end="url(#gr)"/>
+  <rect x="640" y="750" width="360" height="96" rx="12" fill="#1f1b3a" stroke="#8b7cf6" stroke-width="2"/>
+  <text x="820" y="790" fill="#c9bfff" font-size="22" font-weight="700" text-anchor="middle">补充条款 · 观察期 14 天</text>
+  <text x="820" y="820" fill="#8b949e" font-size="15" text-anchor="middle">带明确失败判据；零违例才毕业</text>
+
+  <!-- supplementary -> SOUL -->
+  <path d="M 640 798 L 500 798" stroke="#8b7cf6" stroke-width="4" marker-end="url(#p)"/>
+  <rect x="150" y="750" width="340" height="96" rx="12" fill="#1f1b3a" stroke="#8b7cf6" stroke-width="3"/>
+  <text x="320" y="790" fill="#c9bfff" font-size="24" font-weight="700" text-anchor="middle">SOUL 人格</text>
+  <text x="320" y="820" fill="#8b949e" font-size="15" text-anchor="middle">最稳定层 · 凝练进入，不追加新段</text>
+
+  <!-- return loop: SOUL -> session -->
+  <path d="M 150 798 C 60 798 60 198 80 198" stroke="#8b7cf6" stroke-width="5" fill="none" marker-end="url(#p)"/>
+  <text x="52" y="500" fill="#c9bfff" font-size="20" font-weight="700" text-anchor="middle" transform="rotate(-90 52 500)">驱动 driving：人格定义每一轮行为</text>
+
+  <!-- global consolidation note -->
+  <rect x="480" y="430" width="560" height="120" rx="12" fill="#161b22" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="760" y="472" fill="#e6edf3" font-size="19" font-weight="700" text-anchor="middle">全局整合 · 跨文件交叉审计</text>
+  <text x="760" y="502" fill="#8b949e" font-size="15" text-anchor="middle">≥30 天硬卡点；两次实跑各逮 6 处 / 2 处规则互殴</text>
+  <text x="760" y="528" fill="#8b949e" font-size="15" text-anchor="middle">系统能发现自己的宪法打架 = 代谢在工作</text>
+
+  <defs>
+    <marker id="g" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#8b949e"/></marker>
+    <marker id="gr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#3fb950"/></marker>
+    <marker id="p" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#8b7cf6"/></marker>
+  </defs>
+</svg>

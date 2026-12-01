@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+  <rect width="1600" height="1000" fill="#0d1117"/>
+  <text x="800" y="62" fill="#e6edf3" font-size="34" font-weight="700" text-anchor="middle">Vega 记忆架构 · 四层 + 元层</text>
+  <text x="800" y="96" fill="#8b949e" font-size="18" text-anchor="middle">Four layers by change rate · condensation up, driving down · meta layer as constitution</text>
+
+  <!-- layer blocks -->
+  <g>
+    <rect x="330" y="140" width="940" height="150" rx="14" fill="#1f1b3a" stroke="#8b7cf6" stroke-width="2"/>
+    <text x="360" y="185" fill="#c9bfff" font-size="26" font-weight="700">人格层 Personality</text>
+    <text x="1240" y="185" fill="#8b949e" font-size="17" text-anchor="end">最稳定 · "我是谁"</text>
+    <text x="360" y="225" fill="#e6edf3" font-size="19">SOUL（宪法性格）· BOUNDARY（活动边界）· 补充条款（观察期中的新规则）</text>
+    <text x="360" y="258" fill="#8b949e" font-size="16">修改须对照+确认；新规则 14 天观察期零违例才凝练进入</text>
+
+    <rect x="330" y="310" width="940" height="150" rx="14" fill="#12233b" stroke="#58a6ff" stroke-width="2"/>
+    <text x="360" y="355" fill="#a5d6ff" font-size="26" font-weight="700">认知层 Cognition</text>
+    <text x="1240" y="355" fill="#8b949e" font-size="17" text-anchor="end">慢变 · "我眼中的世界"</text>
+    <text x="360" y="395" fill="#e6edf3" font-size="19">USER（对用户的认知）· 回忆/（情景记忆，ACT-R 抽取）· 数据库/（知识·经验·模板）</text>
+    <text x="360" y="428" fill="#8b949e" font-size="16">回忆只装体验，知识库存认知——同一段经历两边各落一份不算冗余</text>
+
+    <rect x="330" y="480" width="940" height="150" rx="14" fill="#122b21" stroke="#3fb950" stroke-width="2"/>
+    <text x="360" y="525" fill="#7ee2a8" font-size="26" font-weight="700">运行层 Operational</text>
+    <text x="1240" y="525" fill="#8b949e" font-size="17" text-anchor="end">中变 · "我通常怎么做"</text>
+    <text x="360" y="565" fill="#e6edf3" font-size="19">FACT（教训：核心规则 / 通用 / 专用索引）· ENV（环境事实）</text>
+    <text x="360" y="598" fill="#8b949e" font-size="16">写入前过预测误差三层基线：宪法 → 既有教训 → 常识</text>
+
+    <rect x="330" y="650" width="940" height="150" rx="14" fill="#33230f" stroke="#d29922" stroke-width="2"/>
+    <text x="360" y="695" fill="#e3b341" font-size="26" font-weight="700">会话层 Session</text>
+    <text x="1240" y="695" fill="#8b949e" font-size="17" text-anchor="end">最活跃 · "正在发生什么"</text>
+    <text x="360" y="735" fill="#e6edf3" font-size="19">SESSIONS（注意力区块 + 7 天时间线）· cards/（每会话工作卡）</text>
+    <text x="360" y="768" fill="#8b949e" font-size="16">注意力是跨会话议题的唯一发现入口——不注册就蒸发</text>
+  </g>
+
+  <!-- up arrow: condensation -->
+  <g>
+    <path d="M 250 780 L 250 230" stroke="#3fb950" stroke-width="6" fill="none" marker-end="url(#up)"/>
+    <text x="228" y="520" fill="#7ee2a8" font-size="22" font-weight="700" text-anchor="middle" transform="rotate(-90 228 520)">凝练 condensation ↑</text>
+    <text x="196" y="520" fill="#8b949e" font-size="15" text-anchor="middle" transform="rotate(-90 196 520)">经历 → 回忆/教训 → 规则 → 人格</text>
+  </g>
+  <!-- down arrow: driving -->
+  <g>
+    <path d="M 1350 230 L 1350 780" stroke="#8b7cf6" stroke-width="6" fill="none" marker-end="url(#down)"/>
+    <text x="1382" y="520" fill="#c9bfff" font-size="22" font-weight="700" text-anchor="middle" transform="rotate(90 1382 520)">驱动 driving ↓</text>
+    <text x="1414" y="520" fill="#8b949e" font-size="15" text-anchor="middle" transform="rotate(90 1414 520)">人格定义每一轮行为</text>
+  </g>
+
+  <!-- meta layer -->
+  <rect x="330" y="840" width="940" height="110" rx="14" fill="#161b22" stroke="#8b949e" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="360" y="882" fill="#e6edf3" font-size="24" font-weight="700">元层 Meta（宪法，独立于四层之外）</text>
+  <text x="360" y="918" fill="#8b949e" font-size="17">ARCHITECTURE · 写入规则 · 整合协议 · 回忆系统 —— 定义系统如何运作；脚本（boot.py / linter / takeover）是其可执行部件</text>
+
+  <defs>
+    <marker id="up" markerWidth="10" markerHeight="10" refX="5" refY="8" orient="auto"><path d="M0,10 L5,0 L10,10 Z" fill="#3fb950"/></marker>
+    <marker id="down" markerWidth="10" markerHeight="10" refX="5" refY="2" orient="auto"><path d="M0,0 L5,10 L10,0 Z" fill="#8b7cf6"/></marker>
+  </defs>
+</svg>
