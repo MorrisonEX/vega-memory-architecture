@@ -11,9 +11,9 @@ This repository contains the **mechanism layer** of an agent memory system desig
 
 ## Current status (2026-11-27)
 
-- The architecture ran on **Cherry Studio 1.9.13** (private fork) for ~3 months, and has been running in production on **DeepSeek Harness (DSH) 0.2.2-rc.5** since the canonical migration on **2026-11-16**. Full history: [TIMELINE.md](TIMELINE.md).
+- The architecture ran on **Cherry Studio 1.9.13** (private fork) for ~3 months, and has been running in production on **DeepSeek Harness (DSH) 0.2.2-rc.5** since the canonical migration on **2026-11-16**. Full history: [TIMELINE.md](TIMELINE.md); running evidence: [VALIDATION.md](VALIDATION.md).
 - All four DSH adaptation milestones are green: system-level injection of the 11 core files (via a companion plugin), the three-stage boot gate, card ↔ session_id matching, and the complete sedimentation chain (session → FACT → personality — two global consolidations plus one supplementary-clause graduation into SOUL.md so far).
-- **Repo contents are a 2026-11-04 snapshot** (Cherry Studio era). The running system has evolved since: boot.py v1.8.0 (15 responsibilities), memory_linter v2.3 (13 checks, including one retired check — a story in itself), and six companion DSH plugins (boot injection, card validation, session takeover, session purge with recoverable trash, read-only console, recall search). Syncing the evolved mechanism layer into this repo is **in progress** — each landed piece appears as a public commit.
+- **2026-12-01: mechanism layer fully synced from the running instance** — docs/ (6 specs), scripts/ (boot.py v1.8.0, memory_linter v2.3 with 13 checks, takeover.py, recall_search.py, console_data.py), and plugins/ (six companion DSH plugins: vega-boot, vega-cardwatch, vega-handover, vega-session-purge, vega-console, vega-recall). All private absolute paths are redacted to placeholders (`<workspace>` etc.); the one benefit-bridge plugin (vega-benefits-mcp) is deliberately excluded as account-specific. The plugins are published as **reference implementations** pinned to our home layout — they are not packaged for one-click install (see "What is this" above).
 - Market context (2026-11-27 survey of the DSH community catalog): among 6,974 listed plugins, ~291 are memory-related — and none positions itself as an orchestration/metabolism layer over memory itself. That gap is what this repository is.
 
 ## Why it exists
@@ -65,11 +65,21 @@ Layers are organized by **formation direction and change rate**, not by storage 
 │   ├── WRITING_RULES.md      ← Memory write constraints & classification
 │   ├── MODULE_EXTENSION.md   ← How to add new modules
 │   └── PATH_TABLE.md         ← File path registry
-├── scripts/                  ← Executable components (Nov 4 snapshot; sync in progress)
-│   ├── boot.py               ← Session start hook (snapshot; current v1.8.0 has 15 responsibilities)
+├── scripts/                  ← Executable components (synced from the running instance, 2026-12-01)
+│   ├── boot.py               ← Session start hard checkpoint (v1.8.0, 15 responsibilities)
 │   ├── boot.md               ← Boot turn prompt template
-│   ├── memory_linter.py      ← P0 structural validator (snapshot; current v2.3 has 13 checks)
+│   ├── memory_linter.py      ← P0 structural validator (v2.3, 13 checks)
+│   ├── takeover.py           ← Entry-granular agenda takeover bookkeeping (v0.2.1)
+│   ├── recall_search.py      ← Three-channel episodic recall search (data layer of vega-recall)
+│   ├── console_data.py       ← Read-only status console data layer (feeds vega-console)
 │   └── hook-settings.json    ← Hook deployment configuration (Cherry Studio era; superseded by plugin injection on DSH)
+├── plugins/                  ← Six companion DSH plugins (reference implementations; paths redacted)
+│   ├── vega-boot/            ← Boot injection, boot turns, morning packages, cross-day heartbeat seam
+│   ├── vega-cardwatch/       ← Real-time card format validation (post-execute hook → linter)
+│   ├── vega-handover/        ← Takeover multi-select card + ARCH §5.6 bookkeeping automation
+│   ├── vega-session-purge/   ← Session deletion with recoverable trash + cascade (GUI only archives)
+│   ├── vega-console/         ← Read-only status console (settings page; zero agent tools, zero token cost)
+│   └── vega-recall/          ← Episodic memory search tool (three-channel hits with attribution)
 └── patches/                  ← Cherry Studio 1.9.13 fork modifications (historical archive — CS side frozen on 2026-11-16)
     ├── README.md             ← Patch overview & known issues
     └── *.patch               ← Git format-patch files
@@ -108,7 +118,8 @@ The actual memory content — the agent's personality definition, user profile, 
 
 **Open**:
 
-- This repo lags the running system (Nov 4 snapshot) — docs, scripts, and the six companion plugins are being synced; progress is visible in the commit history.
+- The plugins/ directory is a reference implementation, not a distributable package: paths are redacted placeholders and the code assumes our home layout. Packaging it for one-click install (plus DSH 0.2.3 compatibility, see below) is future work.
+- DSH 0.2.3-alpha (since 2026-11-22) carries breaking migrations (Cordis 4.x, unified `ctx.deepseekAuth`, `working_directory` → `enter_worktree`, Python PTC removal). The six companion plugins are validated on 0.2.2-rc.5; compatibility must be re-evaluated before upgrading.
 - The tool-level write gate for rule-layer files currently covers the persona layer only (not the meta layer), and shell-interpreter writes are a known gap of tool-scoped gates. Both are honest limits of "mechanism over intention" that we have not fully solved.
 
 **Roadmap**: full mechanism-layer sync → VALIDATION.md (dual-platform running evidence) → technical article on the orchestration-layer thesis.
