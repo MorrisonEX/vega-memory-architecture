@@ -50,7 +50,7 @@
  * （存在即启用约定）。
  */
 import { execFile } from 'node:child_process'
-import { readFileSync, existsSync, readdirSync, cpSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, readdirSync, cpSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { join, dirname, resolve } from 'node:path'
@@ -153,6 +153,30 @@ function readSmall(p) {
 }
 
 /**
+ * 播种日期戳：__SEED_DATE__ 占位符 → 实际铺设日（FACT/ENV/SESSIONS/两清单）。
+ * 静态模板没法预知领养日，铺的时候盖真日期——首日的日期类判据（整合间隔等）才不会误报超期。
+ */
+function stampSeedDates() {
+  const today = localDay()
+  const targets = [
+    join(CFG.memoryRoot, '运行层', 'FACT.md'),
+    join(CFG.memoryRoot, '运行层', 'ENV.md'),
+    join(CFG.memoryRoot, '会话层', 'SESSIONS.md'),
+    join(CFG.memoryRoot, '认知层', '数据库', '知识库', '知识清单.md'),
+    join(CFG.memoryRoot, '认知层', '数据库', '经验库', '经验清单.md'),
+  ]
+  for (const p of targets) {
+    try {
+      if (!existsSync(p)) continue
+      const t = readFileSync(p, 'utf-8')
+      if (t.includes('__SEED_DATE__')) writeFileSync(p, t.replaceAll('__SEED_DATE__', today), 'utf-8')
+    } catch (e) {
+      console.warn(`[vega-boot] 播种日期戳失败（${p}）：${String(e)}`)
+    }
+  }
+}
+
+/**
  * v0.9 首次运行播种。返回 null = 可继续；string = 错误说明（进注入提示，不静默）。
  * 只在 memoryRoot 不存在或为空目录时铺模板；非空但缺 boot.py = 指错地方，拒动。
  */
@@ -171,6 +195,7 @@ function ensureSeeded() {
   }
   try {
     cpSync(SEED_DIR, CFG.memoryRoot, { recursive: true })
+    stampSeedDates()
     console.log(`[vega-boot] 首次运行播种：种子模板已铺至 ${CFG.memoryRoot}`)
     return existsSync(CFG.bootPy) ? null : '播种完成但 boot.py 仍缺失——包内 seed/ 不完整，请报告仓库 issue'
   } catch (e) {

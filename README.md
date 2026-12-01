@@ -8,15 +8,16 @@
 
 ## What is this
 
-This repository contains the **mechanism layer** of an agent memory system designed for long-running, multi-session LLM agents. It is not a framework or library, nor an installable plugin — it is a set of executable scripts, protocol documents, and architecture specifications that define how an agent remembers, forgets, consolidates, and maintains identity across sessions. Think of it as the **orchestration / contract layer** that memory plugins could be built upon.
+This repository contains the **mechanism layer** of an agent memory system designed for long-running, multi-session LLM agents. It is not a framework or library — it is a set of executable scripts, protocol documents, and architecture specifications that define how an agent remembers, forgets, consolidates, and maintains identity across sessions. Think of it as the **orchestration / contract layer** that memory plugins could be built upon. As of 2026-12-01 the companion plugins are packaged for third-party installation — see [INSTALL.md](INSTALL.md).
 
-本仓库包含一个 Agent 记忆系统的**机制层**——可执行脚本、协议文档和架构规范。它不是框架或库，也不是可安装插件，是一套定义 Agent 如何记忆、遗忘、整合、跨会话维护身份的运行规则——可以理解为记忆类插件之上的**编排层 / 契约层**。
+本仓库包含一个 Agent 记忆系统的**机制层**——可执行脚本、协议文档和架构规范。它不是框架或库，是一套定义 Agent 如何记忆、遗忘、整合、跨会话维护身份的运行规则——可以理解为记忆类插件之上的**编排层 / 契约层**。2026-12-01 起伴生插件已打包可安装（配置化路径 + 人格参数化 + 首跑播种空模板），见 [INSTALL.md](INSTALL.md)。
 
-## Current status (2026-11-27)
+## Current status (2026-12-01)
 
 - The architecture ran on **Cherry Studio 1.9.13** (private fork) for ~3 months, and has been running in production on **DeepSeek Harness (DSH) 0.2.2-rc.5** since the canonical migration on **2026-11-16**. Full history: [TIMELINE.md](TIMELINE.md); running evidence: [VALIDATION.md](VALIDATION.md).
 - All four DSH adaptation milestones are green: system-level injection of the 11 core files (via a companion plugin), the three-stage boot gate, card ↔ session_id matching, and the complete sedimentation chain (session → FACT → personality — two global consolidations plus one supplementary-clause graduation into SOUL.md so far).
-- **2026-12-01: mechanism layer fully synced from the running instance** — docs/ (6 specs), scripts/ (boot.py v1.8.0, memory_linter v2.3 with 13 checks, takeover.py, recall_search.py, console_data.py), and plugins/ (six companion DSH plugins: vega-boot, vega-cardwatch, vega-handover, vega-session-purge, vega-console, vega-recall). All private absolute paths are redacted to placeholders (`<workspace>` etc.); the one benefit-bridge plugin (vega-benefits-mcp) is deliberately excluded as account-specific. The plugins are published as **reference implementations** pinned to our home layout — they are not packaged for one-click install (see "What is this" above).
+- **2026-12-01: mechanism layer fully synced from the running instance** — docs/ (6 specs), scripts/ (boot.py v1.8.0, memory_linter v2.3 with 13 checks, takeover.py, recall_search.py, console_data.py), and plugins/ (six companion DSH plugins: vega-boot, vega-cardwatch, vega-handover, vega-session-purge, vega-console, vega-recall). All private absolute paths are redacted to placeholders (`<workspace>` etc.); the one benefit-bridge plugin (vega-benefits-mcp) is deliberately excluded as account-specific.
+- **2026-12-01 (packaging)**: plugins generalized for third-party installation — config-driven paths (`memoryRoot`/`pythonPath`, env fallbacks), persona parameterization with **no defaults** (adopters must name their own agent; the system refuses to ship a pre-named persona), first-run seeding of an empty memory tree from `plugins/vega-boot/seed/`, and vega-boot promoted to bundle form (v0.9.0). Verified by sandbox smoke: seeded tree passes its own 13-check linter on adoption day. Install guide: [INSTALL.md](INSTALL.md).
 - Market context (2026-11-27 survey of the DSH community catalog): among 6,974 listed plugins, ~291 are memory-related — and none positions itself as an orchestration/metabolism layer over memory itself. That gap is what this repository is. **Re-scan 2026-12-01**: catalog grew to 7,331 (+357 in 4 days, ~90/day); 10 of the new entries are memory-related, all within the store/retrieve paradigm — the gap remains unoccupied.
 
 ## Why it exists
@@ -64,6 +65,7 @@ Layers are organized by **formation direction and change rate**, not by storage 
 ```
 .
 ├── README.md                 ← You are here
+├── INSTALL.md                ← Install guide: core bundle + companions + first-run seeding
 ├── ARTICLE.md                ← The full technical article — start here (中文)
 ├── TIMELINE.md               ← Verifiable history: Cherry Studio → DSH
 ├── VALIDATION.md             ← Running evidence & honest not-validated list
@@ -75,16 +77,17 @@ Layers are organized by **formation direction and change rate**, not by storage 
 │   ├── WRITING_RULES.md      ← Memory write constraints & classification
 │   ├── MODULE_EXTENSION.md   ← How to add new modules
 │   └── PATH_TABLE.md         ← File path registry
-├── scripts/                  ← Executable components (synced from the running instance, 2026-12-01)
-│   ├── boot.py               ← Session start hard checkpoint (v1.8.0, 15 responsibilities)
+├── scripts/                  ← Executable components (synced from the running instance, 2026-12-01; config-parameterized)
+│   ├── boot.py               ← Session start hard checkpoint (v1.9.0, 15 responsibilities)
 │   ├── boot.md               ← Boot turn prompt template
-│   ├── memory_linter.py      ← P0 structural validator (v2.3, 13 checks)
-│   ├── takeover.py           ← Entry-granular agenda takeover bookkeeping (v0.2.1)
+│   ├── memory_linter.py      ← P0 structural validator (v2.4, 13 checks)
+│   ├── takeover.py           ← Entry-granular agenda takeover bookkeeping (v0.3.0)
 │   ├── recall_search.py      ← Three-channel episodic recall search (data layer of vega-recall)
 │   ├── console_data.py       ← Read-only status console data layer (feeds vega-console)
+│   ├── vega_config.py        ← Persona config loader (agent_name/user_title; no defaults by design)
 │   └── hook-settings.json    ← Hook deployment configuration (Cherry Studio era; superseded by plugin injection on DSH)
-├── plugins/                  ← Six companion DSH plugins (reference implementations; paths redacted)
-│   ├── vega-boot/            ← Boot injection, boot turns, morning packages, cross-day heartbeat seam
+├── plugins/                  ← Six companion DSH plugins (installable bundles; config-driven paths & persona)
+│   ├── vega-boot/            ← Boot injection, boot turns, morning packages, cross-day heartbeat seam, first-run memory seeding (seed/)
 │   ├── vega-cardwatch/       ← Real-time card format validation (post-execute hook → linter)
 │   ├── vega-handover/        ← Takeover multi-select card + ARCH §5.6 bookkeeping automation
 │   ├── vega-session-purge/   ← Session deletion with recoverable trash + cascade (GUI only archives)
@@ -125,14 +128,14 @@ The actual memory content — the agent's personality definition, user profile, 
 - Cherry Studio T1 boot turn landing in a separate transcript (dual hook activation, duplicate cards): retired together with the CS boot chain; on DSH the boot turn is plugin-mediated with binary success semantics.
 - Card cleanup on session close: now specified as four-state criteria (deletable / immune / lost-contact / pending-judgment) and enforced by linter check P0-13.
 - Hook retirement for `startup` injection: superseded — injection on DSH is done by a companion plugin, with boot.py spawned as the hard checkpoint.
+- Plugin packaging (2026-12-01): generalized config-driven bundles + first-run seed template + install guide ([INSTALL.md](INSTALL.md)). Done ahead of the 0.2.3 gate by explicit decision — generalization is version-independent, while the two named 0.2.3 risk points stay governed by the upgrade protocol below.
 
 **Open**:
 
-- The plugins/ directory is a reference implementation, not a distributable package: paths are redacted placeholders and the code assumes our home layout. Packaging it for one-click install (plus DSH 0.2.3 compatibility, see below) is future work.
 - DSH 0.2.3-alpha (since 2026-11-22) carries breaking migrations (Cordis 4.x, unified `ctx.deepseekAuth`, `working_directory` → `enter_worktree`, Python PTC removal). The six companion plugins are validated on 0.2.2-rc.5; a source-level pre-assessment against the alpha notes shrinks the risk to two named points — see [docs/DSH-0.2.3-COMPATIBILITY.md](docs/DSH-0.2.3-COMPATIBILITY.md). Re-verification against the official release is part of the upgrade protocol.
 - The tool-level write gate for rule-layer files currently covers the persona layer only (not the meta layer), and shell-interpreter writes are a known gap of tool-scoped gates. Both are honest limits of "mechanism over intention" that we have not fully solved.
 
-**Roadmap**: plugin packaging for one-click install (deliberately gated on the DSH 0.2.3 official release — packaging against a moving alpha would mean doing it twice); English edition of ARTICLE.md. Completed 2026-12-01: full mechanism sync, VALIDATION.md, ARTICLE.md, architecture diagrams, 0.2.3 compatibility pre-assessment, issue templates + CONTRIBUTING.
+**Roadmap**: clean-profile install validation (the packaged bundles have passed Python-chain sandbox smoke; a full DSH-side install smoke is the next gate); awesome-dsh-plugin listing after that validation; English edition of ARTICLE.md. Completed 2026-12-01: full mechanism sync, VALIDATION.md, ARTICLE.md, architecture diagrams, 0.2.3 compatibility pre-assessment, issue templates + CONTRIBUTING, **plugin packaging + INSTALL.md**.
 
 **Feedback interface** (added 2026-12-01): issue templates for bug reports / design feedback / questions, plus [CONTRIBUTING.md](CONTRIBUTING.md) — including an honest "what we don't promise" section (response time, packaging support, porting). The one real rule inside: claims carry their evidence type.
 
