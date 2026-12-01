@@ -1,4 +1,9 @@
+# vega-console — 记忆系统只读控制台
+# memoryRoot: memory 目录绝对路径（与 vega-boot 同一值；留空 = 数据端点 500 + 原因）
+# pythonPath: 可选；缺省按 env VEGA_PYTHON → PATH 上的 python 兜底
 - insert:
     - id: vega-console
       name: '@local/vega-console'
-      config: {}
+      config:
+        memoryRoot: ''
+        pythonPath: ''

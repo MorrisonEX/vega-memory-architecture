@@ -1,4 +1,9 @@
+# vega-recall — 回忆库检索入口
+# memoryRoot: memory 目录绝对路径（与 vega-boot 同一值；留空 = 工具返回结构化 error）
+# pythonPath: 可选；缺省按 env VEGA_PYTHON → PATH 上的 python 兜底
 - insert:
     - id: vega-recall
       name: '@local/vega-recall'
-      config: {}
+      config:
+        memoryRoot: ''
+        pythonPath: ''

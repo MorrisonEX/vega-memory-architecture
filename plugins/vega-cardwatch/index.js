@@ -21,6 +21,9 @@
  *   - 降级不静默：校验链路首次失败回灌一次性提示（防"全绿=盲区"）
  *
  * 版本史：
+ *   0.2.0  打包通用版（2026-12-01）：路径常量 → config.memoryRoot/pythonPath
+ *          （env VEGA_MEMORY_ROOT/VEGA_PYTHON 兜底）；未配置 → 一次性停用提示，
+ *          观察不否决姿态不变
  *   0.1.1  去掉 @deepseek-ai 运行时 import（链接目录解析不到 asar 包 → 激活失败），
  *          手搓 UserMessage 字面量；Config 随 schemastery import 一并移除，路径改顶部常量
  *   0.1.0  首版（2026-11-16，搬家后优化清单②）
@@ -28,12 +31,26 @@
  */
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
+import { join, resolve } from 'node:path'
 
 export const name = 'vega-cardwatch'
 
-// 路径常量（改这里；正式配置化等有真实需求再做，不为形式引入依赖）
-const PYTHON = '<user-profile>/AppData/Local/Programs/Python/Python311/python.exe'
-const LINTER = '<workspace>/memory/元层/scripts/memory_linter.py'
+// ── 配置解析（0.2.0 打包通用版：patch 行 config → apply 第二参；空串/缺失 → env 兜底）──
+// memoryRoot = memory 目录绝对路径（与 vega-boot 同一值）；pythonPath 缺省走 PATH。
+const CFG = { memoryRoot: null, pythonPath: 'python', linter: null }
+function configure(config) {
+  const c = config && typeof config === 'object' ? config : {}
+  const root =
+    (typeof c.memoryRoot === 'string' && c.memoryRoot.trim()) ||
+    (process.env.VEGA_MEMORY_ROOT || '').trim() ||
+    null
+  CFG.memoryRoot = root ? resolve(root) : null
+  CFG.pythonPath =
+    (typeof c.pythonPath === 'string' && c.pythonPath.trim()) ||
+    (process.env.VEGA_PYTHON || '').trim() ||
+    'python'
+  CFG.linter = CFG.memoryRoot ? join(CFG.memoryRoot, '元层', 'scripts', 'memory_linter.py') : null
+}
 const TIMEOUT_MS = 15000
 
 const CARD_TOOLS = new Set(['write', 'edit'])
@@ -66,11 +83,12 @@ function cardPathOf(exec) {
 /** 跑 linter hook 模式。resolve: string=违规文本 / null=合规 / undefined=链路失败。 */
 function runLinterHook(filePath) {
   return new Promise((resolve) => {
+    if (!CFG.linter) return resolve(undefined) // 未配置 = 链路失败姿态（一次性提示在调用方）
     let child
     try {
       child = execFile(
-        PYTHON,
-        [LINTER, '--hook-posttooluse'],
+        CFG.pythonPath,
+        [CFG.linter, '--hook-posttooluse'],
         {
           timeout: TIMEOUT_MS,
           maxBuffer: 1024 * 1024,
@@ -108,7 +126,8 @@ function runLinterHook(filePath) {
   })
 }
 
-export function apply(ctx) {
+export function apply(ctx, config) {
+  configure(config) // 0.2.0：配置先行（patch 行 config → CFG）
   let failureNotified = false
   ctx.on('tools/post-execute', async (exec, _result, next) => {
     const downstream = await next() // 恒先放行：观察不否决，下游永远能拦/能改
@@ -121,9 +140,10 @@ export function apply(ctx) {
         text = outcome
       } else if (outcome === undefined && !failureNotified) {
         failureNotified = true // 降级不静默：一次性提示，不刷屏
-        text =
-          '⚠️ vega-cardwatch：卡片实时校验链路失败（linter 未能运行或输出异常），本次卡片写入未经格式检查。' +
-          '可手动运行 memory_linter.py 核对。'
+        text = CFG.memoryRoot
+          ? '⚠️ vega-cardwatch：卡片实时校验链路失败（linter 未能运行或输出异常），本次卡片写入未经格式检查。' +
+            '可手动运行 memory_linter.py 核对。'
+          : '⚠️ vega-cardwatch：未配置 memoryRoot（profile cordis.patch.yml 的 config 或环境变量 VEGA_MEMORY_ROOT），卡片实时校验停用。'
       }
       if (!text) return downstream
       return {

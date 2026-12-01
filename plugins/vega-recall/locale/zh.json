@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "薇珈回忆检索",
-    "description": "给薇珈的情景回忆库装\"查\"的入口：vega_recall 工具按文件名关键词/感情标签/正文三段命中检索回忆，加权和排序并带逐通道归因，支持年月过滤。补齐抽取与联想之外的主动检索；数据层 recall_search.py 纯只读。",
+    "description": "给 Vega 记忆系统的情景回忆库装\"查\"的入口：vega_recall 工具按文件名关键词/感情标签/正文三段命中检索回忆，加权和排序并带逐通道归因，支持年月过滤。补齐抽取与联想之外的主动检索；数据层 recall_search.py 纯只读。",
     "detail": "docs/DETAIL.md"
   }
 }

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Vega 开机门",
+    "description": "Vega 记忆系统的开机硬卡点：把记忆宪法（人格层/认知层/运行层/会话层核心文件）作为唯一系统提示词注入，spawn boot.py 生成开机报告（自检 + 建卡 + 开篇回忆），并按约定点火开机轮。首次运行自动播种 memory 模板树。配置：config.memoryRoot 指向你的 memory 目录。",
+    "detail": "docs/DETAIL.md"
+  }
+}

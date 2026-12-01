@@ -14,16 +14,32 @@
  *   - 降级不装死：spawn 失败/超时/非 JSON → 5xx + {error}，面板显示原因
  *
  * 版本史：
+ *   0.4.0  打包通用版（2026-12-01）：路径常量 → config.memoryRoot/pythonPath
+ *          （env VEGA_MEMORY_ROOT/VEGA_PYTHON 兜底）；未配置 → 端点 500 + 原因，面板可见
  *   0.1.0  首版（雪亲王拍板 console > recall > restore 优先级；系统健康按
  *          「每个会话/卡片的状态查看器」思路做详版；composer dock 置顶按钮）
  * 回滚：plugin_manager remove_bundle @local/vega-console（无状态、无写入，删了即净）
  */
 import { execFile } from 'node:child_process'
+import { join, resolve } from 'node:path'
 
 export const name = 'vega-console'
 
-const PYTHON = '<user-profile>/AppData/Local/Programs/Python/Python311/python.exe'
-const SCRIPT = '<workspace>/memory/元层/scripts/console_data.py'
+// ── 配置解析（0.4.0 打包通用版：patch 行 config → apply 第二参；空串/缺失 → env 兜底）──
+const CFG = { memoryRoot: null, pythonPath: 'python', script: null }
+function configure(config) {
+  const c = config && typeof config === 'object' ? config : {}
+  const root =
+    (typeof c.memoryRoot === 'string' && c.memoryRoot.trim()) ||
+    (process.env.VEGA_MEMORY_ROOT || '').trim() ||
+    null
+  CFG.memoryRoot = root ? resolve(root) : null
+  CFG.pythonPath =
+    (typeof c.pythonPath === 'string' && c.pythonPath.trim()) ||
+    (process.env.VEGA_PYTHON || '').trim() ||
+    'python'
+  CFG.script = CFG.memoryRoot ? join(CFG.memoryRoot, '元层', 'scripts', 'console_data.py') : null
+}
 const TIMEOUT_MS = 30_000
 const MAX_BUFFER = 8 << 20
 
@@ -58,7 +74,8 @@ function isSameOrigin(req) {
   }
 }
 
-export function apply(ctx) {
+export function apply(ctx, config) {
+  configure(config) // 0.4.0：配置先行
   ctx.inject(['webServer'], (sub) => {
     sub.webServer.register({
       kind: 'exact',
@@ -72,8 +89,15 @@ export function apply(ctx) {
           sendJson(res, 403, { error: 'forbidden' })
           return
         }
+        if (!CFG.script) {
+          sendJson(res, 500, {
+            error:
+              'vega-console 未配置 memoryRoot：在 profile cordis.patch.yml 的 config 填 memoryRoot（或设环境变量 VEGA_MEMORY_ROOT）',
+          })
+          return
+        }
         execFile(
-          PYTHON, [SCRIPT],
+          CFG.pythonPath, [CFG.script],
           { timeout: TIMEOUT_MS, maxBuffer: MAX_BUFFER, windowsHide: true },
           (err, stdout, stderr) => {
             if (err) {

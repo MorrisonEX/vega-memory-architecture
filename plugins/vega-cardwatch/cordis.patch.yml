@@ -1,4 +1,9 @@
+# vega-cardwatch — 卡片格式实时校验
+# memoryRoot: memory 目录绝对路径（与 vega-boot 同一值；留空 = 校验停用并一次性提示）
+# pythonPath: 可选；缺省按 env VEGA_PYTHON → PATH 上的 python 兜底
 - insert:
     - id: vega-cardwatch
       name: '@local/vega-cardwatch'
-      config: {}
+      config:
+        memoryRoot: ''
+        pythonPath: ''

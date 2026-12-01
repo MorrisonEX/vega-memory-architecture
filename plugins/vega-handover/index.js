@@ -18,25 +18,47 @@
  *   - 失败姿态：任何异常 → 结构化 error 结果返回模型，不抛裸异常
  *
  * 版本史：
+ *   0.2.0  打包通用版（2026-12-01）：路径常量 → config.memoryRoot/pythonPath
+ *          （env VEGA_MEMORY_ROOT/VEGA_PYTHON 兜底）；未配置 → 结构化 error 返回
  *   0.1.0  首版（2026-11-16，接管错配事件当天立项当天落地）
  * 回滚：plugin_manager remove_bundle 一键卸载；takeover.py 可独立手动使用。
  */
 import { execFile } from 'node:child_process'
+import { join, resolve } from 'node:path'
 
 export const name = 'vega-handover'
 export const inject = ['tools', 'userQuestions']
 
-// 路径常量（与 cardwatch 同款：改这里；正式配置化等有真实需求再做）
-const PYTHON = '<user-profile>/AppData/Local/Programs/Python/Python311/python.exe'
-const TAKEOVER = '<workspace>/memory/元层/scripts/takeover.py'
+// ── 配置解析（0.2.0 打包通用版：patch 行 config → apply 第二参；空串/缺失 → env 兜底）──
+const CFG = { memoryRoot: null, pythonPath: 'python', script: null }
+function configure(config) {
+  const c = config && typeof config === 'object' ? config : {}
+  const root =
+    (typeof c.memoryRoot === 'string' && c.memoryRoot.trim()) ||
+    (process.env.VEGA_MEMORY_ROOT || '').trim() ||
+    null
+  CFG.memoryRoot = root ? resolve(root) : null
+  CFG.pythonPath =
+    (typeof c.pythonPath === 'string' && c.pythonPath.trim()) ||
+    (process.env.VEGA_PYTHON || '').trim() ||
+    'python'
+  CFG.script = CFG.memoryRoot ? join(CFG.memoryRoot, '元层', 'scripts', 'takeover.py') : null
+}
 const TIMEOUT_MS = 30000
 
 function runTakeover(args) {
   return new Promise((resolve) => {
+    if (!CFG.script) {
+      resolve({
+        error:
+          'vega-handover 未配置 memoryRoot：在 profile cordis.patch.yml 的 config 填 memoryRoot（或设环境变量 VEGA_MEMORY_ROOT）',
+      })
+      return
+    }
     try {
       execFile(
-        PYTHON,
-        [TAKEOVER, ...args],
+        CFG.pythonPath,
+        [CFG.script, ...args],
         {
           timeout: TIMEOUT_MS,
           maxBuffer: 4 * 1024 * 1024,
@@ -62,7 +84,8 @@ function runTakeover(args) {
   })
 }
 
-export function apply(ctx) {
+export function apply(ctx, config) {
+  configure(config) // 0.2.0：配置先行
   ctx.tools.register({
     name: 'vega_takeover',
     description:

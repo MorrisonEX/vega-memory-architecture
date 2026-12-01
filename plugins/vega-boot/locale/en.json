@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Vega boot gate",
+    "description": "Boot hard-gate of the Vega memory system: injects the memory constitution as the sole system prompt, spawns boot.py for the boot report (self-check, session card, opening recall), and fires the boot turn by convention. Seeds a fresh memory tree on first run. Config: point config.memoryRoot at your memory directory.",
+    "detail": "docs/DETAIL.md"
+  }
+}

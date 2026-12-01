@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <!-- 主体：圆角面板 -->
+  <rect x="5" y="5" width="26" height="26" rx="5" fill="#334155"/>
+  <!-- 开机日出：升起的半圆 + 地平线 -->
+  <path d="M11.5 23.2 A6.5 6.5 0 0 1 24.5 23.2 Z" fill="#34d399"/>
+  <rect x="9" y="24" width="18" height="2.2" rx="1.1" fill="#94a3b8"/>
+  <!-- 光芒三束 -->
+  <rect x="17.1" y="9.5" width="1.8" height="4" rx="0.9" fill="#34d399"/>
+  <rect x="10.9" y="12.6" width="1.8" height="4" rx="0.9" fill="#34d399" transform="rotate(-45 11.8 14.6)"/>
+  <rect x="23.3" y="12.6" width="1.8" height="4" rx="0.9" fill="#34d399" transform="rotate(45 24.2 14.6)"/>
+  <!-- 织女星四芒星：薇珈签名，右上角 -->
+  <path d="M28.6 3.2 L29.9 6.4 L33.1 7.7 L29.9 9 L28.6 12.2 L27.3 9 L24.1 7.7 L27.3 6.4 Z" fill="#d97706"/>
+</svg>

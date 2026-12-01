@@ -1,0 +1,9 @@
+# vega-boot — Vega 记忆系统开机门
+# memoryRoot: memory 目录绝对路径（留空 = 未配置，注入 setup 指引；亦可用环境变量 VEGA_MEMORY_ROOT）
+# pythonPath: Python 解释器路径（可选；缺省按 env VEGA_PYTHON → PATH 上的 python 兜底）
+- insert:
+    - id: vega-boot
+      name: '@local/vega-boot'
+      config:
+        memoryRoot: ''
+        pythonPath: ''
