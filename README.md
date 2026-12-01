@@ -4,6 +4,7 @@
 > 一个将记忆视为身份而非数据检索的 LLM Agent 认知架构。
 >
 > 📖 **New here? Read [ARTICLE.md](ARTICLE.md) first** — the full story of why this exists and how every mechanism was forced into being (中文).
+> 💬 **Community discussion**: [deepseek-ai/deepseek-harness #14661](https://github.com/deepseek-ai/deepseek-harness/discussions/14661) — "Show Your Plugins!", 2026-12-01. Feedback and questions welcome there.
 
 ## What is this
 
