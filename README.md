@@ -129,10 +129,10 @@ The actual memory content — the agent's personality definition, user profile, 
 **Open**:
 
 - The plugins/ directory is a reference implementation, not a distributable package: paths are redacted placeholders and the code assumes our home layout. Packaging it for one-click install (plus DSH 0.2.3 compatibility, see below) is future work.
-- DSH 0.2.3-alpha (since 2026-11-22) carries breaking migrations (Cordis 4.x, unified `ctx.deepseekAuth`, `working_directory` → `enter_worktree`, Python PTC removal). The six companion plugins are validated on 0.2.2-rc.5; compatibility must be re-evaluated before upgrading.
+- DSH 0.2.3-alpha (since 2026-11-22) carries breaking migrations (Cordis 4.x, unified `ctx.deepseekAuth`, `working_directory` → `enter_worktree`, Python PTC removal). The six companion plugins are validated on 0.2.2-rc.5; a source-level pre-assessment against the alpha notes shrinks the risk to two named points — see [docs/DSH-0.2.3-COMPATIBILITY.md](docs/DSH-0.2.3-COMPATIBILITY.md). Re-verification against the official release is part of the upgrade protocol.
 - The tool-level write gate for rule-layer files currently covers the persona layer only (not the meta layer), and shell-interpreter writes are a known gap of tool-scoped gates. Both are honest limits of "mechanism over intention" that we have not fully solved.
 
-**Roadmap**: full mechanism-layer sync → VALIDATION.md (dual-platform running evidence) → technical article on the orchestration-layer thesis.
+**Roadmap**: plugin packaging for one-click install (deliberately gated on the DSH 0.2.3 official release — packaging against a moving alpha would mean doing it twice); English edition of ARTICLE.md; issue templates for community feedback. Completed 2026-12-01: full mechanism sync, VALIDATION.md, ARTICLE.md, architecture diagrams.
 
 ## License
 
