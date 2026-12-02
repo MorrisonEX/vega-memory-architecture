@@ -3,7 +3,7 @@
 > What has actually been running, for how long, and what has NOT been validated. Honest labeling over marketing.
 > 哪些机制真实跑过、跑了多久、哪些**没有**验证过。诚实标注优先于宣传。
 
-*Last updated: 2026-12-01*
+*Last updated: 2026-12-02*
 
 ---
 
@@ -47,21 +47,35 @@ The four adaptation milestones from the 2026-11-12 publication plan — all gree
 
 Companion plugins in daily use: vega-boot, vega-cardwatch (real-time card validation), vega-handover (takeover cards), vega-session-purge (recoverable deletion), vega-console (read-only status console), vega-recall (three-channel recall search with per-channel attribution).
 
-## 4. NOT validated / weakly validated (诚实标注)
+## 4. Packaging validation (打包验证, 2026-12-02)
+
+Companion plugins generalized for third-party installation (commits `d549d49`, `c0fbd90`): config-driven paths (`memoryRoot`/`pythonPath` with env fallbacks), persona parameterization **with no defaults** (the system refuses to ship a pre-named persona; missing names surface as red-text warnings in the boot report), first-run seeding of an empty memory tree from `plugins/vega-boot/seed/`, and an install guide (`INSTALL.md`).
+
+| Layer | Method | Result |
+|---|---|---|
+| Bundle install | Official CLI `dsh plugin --profile vega-smoke add <dir>` into a scratch profile | Installed & linked (`@local/vega-boot 0.9.0`); profile auto-created by the install |
+| Activation in a real runtime | Headless boot of the scratch profile | `apply()` ran for real: first-run seeding observed at the configured `memoryRoot` twice — config parsing proven end-to-end in the live loader |
+| Data layer, full mode | `boot.py` spawned with a SessionStart payload against the seeded tree | Boot report green: linter 13/13 on adoption day; package-form deploy check recognized the installed bundle (`vega-boot v0.9.0 ✓`) |
+| TS shell, full chain | Mock-ctx harness (`mock_smoke.mjs`, 20 assertions) | ALL PASS: unconfigured posture, seeding + date stamping, same-day re-attach dedup (byte-identical report = prefix stability), subagent house-rules split, boot-turn ignition message shape, running-guard |
+| Seed integrity | Sandbox adoption-day boot of a freshly seeded tree | Linter 13/13; zero `__SEED_DATE__` residue; 11 core files complete |
+
+**Honest gaps**: (a) the packaged stdio loop (vega-boot ↔ boot.py) inside a **GUI** context is not separately re-verified — it is code-identical to the production `.ts` form that runs daily on the maintainer home (only config resolution differs, and that is proven above); (b) the DSH **headless app itself proved context-fragile on 0.2.2-rc.5**: outside GUI contexts its model layer crashes or hangs (hard crash exit −1 in a plain user shell; hang under a network-gated sandbox), and once its event loop dies the spawned boot.py's stdout pipe drains never, taking the refresh down with it. Headless is not an adoption path (adopters run the GUI), so this is recorded as a **platform observation, not a package defect**. A GUI-context install smoke on a scratch profile remains an optional follow-up ("late-stage maintenance", maintainer's ruling 12-02).
+
+## 5. NOT validated / weakly validated (诚实标注)
 
 | Item | Status |
 |---|---|
 | **True multi-session write conflicts** | ARCH §5.5 defines anti-conflict rules, but genuine simultaneous multi-window writing has never occurred in practice (verified 11-18: "parallel windows never existed"). The design is ahead of the evidence. |
 | **Vector recall** | Interface reserved (`index.json` empty skeleton); upgrade trigger line not reached (31 memories < 60 threshold, zero retrieval-miss incidents). Keyword + emotion-tag + grep channels only. |
 | **DSH 0.2.3 compatibility** | 0.2.3-alpha carries breaking migrations (Cordis 4.x, `ctx.deepseekAuth`, worktree API, Python PTC removal). The six plugins are validated on 0.2.2-rc.5 **only**; re-evaluation required before upgrading. |
-| **Plugin distributability** | `plugins/` is a reference implementation with redacted placeholder paths, pinned to our home layout — not packaged for one-click install. |
+| **Plugin distributability** | Packaged and install-validated 2026-12-02 (see §4): official CLI install into a scratch profile, real-runtime activation with first-run seeding, mock-ctx full chain 20/20, seeded-tree linter 13/13. Remaining gap: packaged stdio loop in GUI context (code-identical to the daily-production `.ts` form); headless-platform fragility noted in §4. |
 | **Emotion-weight parameter (0.2)** | Taken from cognitive-neuroscience meta-analyses (20-30% recall advantage); never A/B tested on our own data — with a single user, that experiment is structurally impossible. |
 | **Rule-layer write gate coverage** | The tool-level gate covers `memory/人格层/*` only; meta-layer files are not gated, and shell-interpreter writes bypass tool-scoped gates entirely (known gap, honestly disclosed in README). |
 | **"Memory as identity" as a long-term claim** | This is an ongoing N=1 longitudinal case with no control group. 3.5 months of continuous operation is evidence of stability, not proof of the thesis. |
 
-## 5. How to verify (如何核验)
+## 6. How to verify (如何核验)
 
-- Public anchor: this repository's commit history since 2026-11-04 (`d9ce349` initial release → 11-27 README/TIMELINE → 12-01 full mechanism sync).
+- Public anchor: this repository's commit history since 2026-11-04 (`d9ce349` initial release → 11-27 README/TIMELINE → 12-01 full mechanism sync → 12-02 packaging & validation `d549d49`/`c0fbd90`).
 - The private-side evidence (memory files, session logs, boot reports) is **not published** — privacy by design. Claims about the private side are maintainer statements; claims about this repo are externally checkable.
 - Scripts can be run standalone for inspection: `python scripts/boot.py` (no hook stdin → human-readable report mode), `python scripts/memory_linter.py` (structural checks against a memory tree).
 
