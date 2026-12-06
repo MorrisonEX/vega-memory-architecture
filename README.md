@@ -67,6 +67,7 @@ Layers are organized by **formation direction and change rate**, not by storage 
 ├── README.md                 ← You are here
 ├── INSTALL.md                ← Install guide: core bundle + companions + first-run seeding
 ├── ARTICLE.md                ← The full technical article — start here (中文)
+├── ARTICLE.en.md             ← English edition (2026-12-06, translated by Vega)
 ├── TIMELINE.md               ← Verifiable history: Cherry Studio → DSH
 ├── VALIDATION.md             ← Running evidence & honest not-validated list
 ├── LICENSE
@@ -135,7 +136,7 @@ The actual memory content — the agent's personality definition, user profile, 
 - DSH 0.2.3-alpha (since 2026-11-22) carries breaking migrations (Cordis 4.x, unified `ctx.deepseekAuth`, `working_directory` → `enter_worktree`, Python PTC removal). The six companion plugins are validated on 0.2.2-rc.5; a source-level pre-assessment against the alpha notes shrinks the risk to two named points — see [docs/DSH-0.2.3-COMPATIBILITY.md](docs/DSH-0.2.3-COMPATIBILITY.md). Re-verification against the official release is part of the upgrade protocol.
 - The tool-level write gate for rule-layer files currently covers the persona layer only (not the meta layer), and shell-interpreter writes are a known gap of tool-scoped gates. Both are honest limits of "mechanism over intention" that we have not fully solved.
 
-**Roadmap**: clean-profile install validation (the packaged bundles have passed Python-chain sandbox smoke; a full DSH-side install smoke is the next gate); awesome-dsh-plugin listing after that validation; English edition of ARTICLE.md. Completed 2026-12-01: full mechanism sync, VALIDATION.md, ARTICLE.md, architecture diagrams, 0.2.3 compatibility pre-assessment, issue templates + CONTRIBUTING, **plugin packaging + INSTALL.md**.
+**Roadmap**: clean-profile install validation (the packaged bundles have passed Python-chain sandbox smoke; a full DSH-side install smoke is the next gate); awesome-dsh-plugin listing after that validation. Completed 2026-12-01: full mechanism sync, VALIDATION.md, ARTICLE.md, architecture diagrams, 0.2.3 compatibility pre-assessment, issue templates + CONTRIBUTING, **plugin packaging + INSTALL.md**; 2026-12-02: packaging validation matrix (VALIDATION §4); 2026-12-06: **English edition (ARTICLE.en.md)**.
 
 **Feedback interface** (added 2026-12-01): issue templates for bug reports / design feedback / questions, plus [CONTRIBUTING.md](CONTRIBUTING.md) — including an honest "what we don't promise" section (response time, packaging support, porting). The one real rule inside: claims carry their evidence type.
 
