@@ -53,22 +53,10 @@ if sys.platform == "win32":
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
-__version__ = "0.3.0"
+__version__ = "0.2.1"
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_ROOT = SCRIPT_DIR.parent.parent  # memory/
-
-# ── v0.3.0 打包通用版：人格层配置（vega.config.json，无默认值）──
-_ROOT_FOR_NAMES = DEFAULT_ROOT  # main() 里更新为实际 root（--root 沙盒可用）
-
-
-def _user_title():
-    """簿记留痕用的用户称呼；读取失败 → 中性词「用户」，不因此中断簿记。"""
-    try:
-        from vega_config import load_names
-        return load_names(_ROOT_FOR_NAMES)[1]
-    except Exception:
-        return "用户"
 
 PAUSED_HEADER_RE = re.compile(r"^###\s*⏸️")
 ACTIVE_HEADER_RE = re.compile(r"^###\s*🔵")
@@ -175,7 +163,7 @@ def transform_moved(module_text, from_card_name, now_hm):
     """接管变换：模块头 ⏸️→▶️；关键节点节首行插入接管留痕。"""
     lines = module_text.split("\n")
     lines[0] = lines[0].replace("⏸️", "▶️")
-    trace = f"- {now_hm} 自 {from_card_name} 接管（vega_takeover 簿记，{_user_title()}点选授权）。[互动]"
+    trace = f"- {now_hm} 自 {from_card_name} 接管（vega_takeover 簿记，雪亲王点选授权）。[互动]"
     out = []
     inserted = False
     for i, ln in enumerate(lines):
@@ -366,8 +354,6 @@ def main():
         return 0
 
     root = Path(args.root).resolve() if args.root else DEFAULT_ROOT
-    global _ROOT_FOR_NAMES
-    _ROOT_FOR_NAMES = root
     if not root.exists():
         print(json.dumps({"error": f"memory 根目录不存在：{root}"}, ensure_ascii=False))
         return 1

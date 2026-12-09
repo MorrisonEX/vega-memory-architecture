@@ -13,7 +13,7 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-__version__ = "2.4"   # 单一权威源，打印处引用它（2026-11-13 治 v2.0 双处硬编码漂移，同 boot.py 手法）
+__version__ = "2.3"   # 单一权威源，打印处引用它（2026-11-13 治 v2.0 双处硬编码漂移，同 boot.py 手法）
                       # 2.2（2026-11-16）：P0-13 判活从 CS agents.db（已冻结退役）切换为 DSH 会话痕迹三值判活
                       # 2.3（2026-11-16）：判活链补「归档=死」权威信号（workspace.json archivedSessionIds；
                       #                    DSH 无删除只有归档，无痕迹=死平时打不着）
@@ -83,16 +83,6 @@ STALE_HOURS = 2
 
 CURRENT_ASID8 = None      # 由 --current-asid 传入；本会话卡豁免（ARCH §5.7「免删 · 本会话卡」）
 NOTES = []                # 🟡 待判提示：不算违规，但必须在开机报告现身（否则降级 = 静默盲区）
-
-
-def _user_title():
-    """v2.4 打包通用版：🟡 提示文案里的用户称呼（vega.config.json，无默认值）。
-    读取失败 → 中性词「用户」，体检不因配置缺失中断。"""
-    try:
-        from vega_config import load_names
-        return load_names(BASE_DIR)[1]
-    except Exception:
-        return "用户"
 
 # ============================================================
 # 工具函数
@@ -548,7 +538,7 @@ def check_p0_13_orphan_cards():
                      + ", ".join(alive))
     if closed:
         NOTES.append("P0-13 🟡 闭环空壳卡（议题已 ✅、原料已按 ARCH §5.2 移除 ⇒ 属「该释放」而非「垃圾可删」；"
-                     f"释放由归属会话或{_user_title()}授权方执行）：" + ", ".join(closed))
+                     "释放由归属会话或雪亲王授权方执行）：" + ", ".join(closed))
     if fresh:
         NOTES.append(f"P0-13 🟡 开机轮新建中（卡龄 ≤{FRESH_CARD_MINUTES} 分钟，asid 可能尚未落库 ⇒ **不得判死**）："
                      + ", ".join(fresh))

@@ -43,7 +43,8 @@ CS 时代 hook-settings.json → Qwen/.claude/settings.local.json 部署机制�
       底色只染不定、随对话变淡；心情不播报，在语气里（权威规则 = 回忆系统.md §心情与底色）
 
   15. 回忆存量行（v1.7.0，2026-11-17 雪亲王「确认」，反刍触发条件改造）：报告新增【回忆 · 存量】
-      行 = 存量篇数 · 锚点（FACT '## 整合记录' 段内最新「反刍 X 篇」，严格限定段内）· 增量/10。
+      行 = 存量篇数 · 锚点（FACT '## 整合记录' 段内最新「反刍 X 篇」或「锚点 X→Y」，严格限定段内；
+      v1.8.1 补后者——12-06 第三次反刍增量口径记法失配致假 🔴）· 增量/10。
       触发口径权威 = 整合协议 §反刍（纯增量，无时间条件）；🔴 = 已触发提议反刍
 
 分流策略（v1.4，v1.8 修订晨间形态）：source=startup/clear/compact → 全量注入；resume 同日 → 静默退出；
@@ -68,26 +69,22 @@ if sys.platform == "win32":
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
-__version__ = "1.9.0"                             # 唯一版本权威源：升级 boot.py 只改这一行
+__version__ = "1.8.1"                             # 唯一版本权威源：升级 boot.py 只改这一行
 
 # ============================================================
 # 路径配置（全部相对本文件推导，工作区整体搬迁时只改此段兜底常量）
 # ============================================================
 SCRIPTS_DIR = Path(__file__).resolve().parent            # memory/元层/scripts
 MEMORY_ROOT = SCRIPTS_DIR.parent.parent                  # memory/
-WORKSPACE_ROOT = MEMORY_ROOT.parent                      # 工作区根（自推导；2026-11-16 起 = <workspace>）
+WORKSPACE_ROOT = MEMORY_ROOT.parent                      # 工作区根（自推导；2026-11-16 起 = D:\5-Agent工作目录\Qwen-DSH）
 LINTER = SCRIPTS_DIR / "memory_linter.py"
 DSH_HOME = Path(os.environ.get("USERPROFILE", "")) / ".dsh"          # v1.5.0：DSH 用户目录（插件部署检查用）
-VEGA_BOOT_TS = WORKSPACE_ROOT / "plugins" / "vega-boot" / "vega-boot.ts"   # v0.6 收编（2026-11-18）；v1.9.0：部署检查改包形态优先（@local/vega-boot），.ts 直挂 = 维护者家形态兜底
+VEGA_BOOT_TS = WORKSPACE_ROOT / "plugins" / "vega-boot" / "vega-boot.ts"   # v0.6 收编（2026-11-18）：权威副本随源码入 git；界外 ~/.dsh 旧副本 = 回滚锚，实机验毕待雪亲王点头删
 BOOT_STATE = SCRIPTS_DIR / "boot_state.json"       # v1.4：每会话最后开机日期（晨间开机判定依据）
 BOOT_MD = SCRIPTS_DIR / "boot.md"                  # v1.4.1：开机轮指令单副本（雪亲王 2026-10-30 定：归 scripts/ 与 boot.py 同目录；客户端 BootService 读此路径）
 FACT_FILE = MEMORY_ROOT / "运行层" / "FACT.md"
 INTEGRATE_DUE_DAYS = 30                            # 整合硬上限天数（整合协议：距上次 ≥1 月 → 必须整合）
 RUMINATE_DELTA = 10                                # 反刍触发阈值（整合协议 §反刍：回忆存量 − 锚点 ≥ 10）
-
-# ── v1.9.0 打包通用版：人格层配置（<memory根>/vega.config.json，无默认值；详见同目录 vega_config.py）──
-from vega_config import load_names                 # 同目录 import（脚本运行 sys.path 含本目录；console_data 间接复用）
-AGENT_NAME, USER_TITLE, CFG_WARN = load_names(MEMORY_ROOT)
 
 # 开机程序 11 文件（权威顺序 = 元层/整合协议.md 开机自检清单第一步）
 CORE_FILES = [
@@ -347,25 +344,16 @@ def check_plugin_deploy():
     设计：存在性检查（能失败才有信息量）+ 版本自我现身（不做比对——
     cardwatch 安装副本是 junction 链接指向源码，比对恒真 = 不会失败的判据不设）。"""
     facts, issues = [], []
-    # vega-boot（开机注入 + 自动建卡）——两种部署形态（v1.9.0 打包通用版）：
-    #   ① 包形态（领养人标准）：profiles/*/node_modules/@local/vega-boot/package.json
-    #   ② 工作区 .ts 直挂 profile patch（维护者家历史形态）：plugins/vega-boot/vega-boot.ts
-    boot_pkg = sorted(DSH_HOME.glob("profiles/*/node_modules/@local/vega-boot/package.json"))
-    if boot_pkg:
-        try:
-            v = json.loads(boot_pkg[0].read_text(encoding="utf-8")).get("version", "?")
-        except Exception:
-            v = "?"
-        facts.append(f"vega-boot v{v} ✓")
-    elif VEGA_BOOT_TS.exists():
+    # vega-boot（开机注入 + 自动建卡）
+    if VEGA_BOOT_TS.exists():
         m = None
         try:
             m = re.search(r"vega-boot v([\d.]+)", VEGA_BOOT_TS.read_text(encoding="utf-8", errors="replace"))
         except Exception:
             pass
-        facts.append(f"vega-boot {'v' + m.group(1) if m else '(版本未识别)'} ✓（.ts 直挂形态）")
+        facts.append(f"vega-boot {'v' + m.group(1) if m else '(版本未识别)'} ✓")
     else:
-        issues.append("vega-boot 未部署（profiles/*/node_modules/@local/ 无此包，工作区亦无 plugins/vega-boot/vega-boot.ts）——开机注入不会发生")
+        issues.append(f"vega-boot.ts 缺失（{VEGA_BOOT_TS}）——开机注入不会发生")
     # vega-cardwatch（卡片实时校验；profiles 通配不写死，换 profile 不改脚本）
     installed = sorted(DSH_HOME.glob("profiles/*/node_modules/@local/vega-cardwatch/package.json"))
     if not installed:
@@ -410,7 +398,8 @@ def check_integrate_interval():
 
 def check_recall_inventory():
     """v1.7.0：回忆存量 × 反刍锚点自我现身（整合协议 §反刍 触发条件改造，2026-11-17 雪亲王「确认」）。
-    锚点 = FACT '## 整合记录' 段内最新一条「反刍 X 篇」的 X。
+    锚点 = FACT '## 整合记录' 段内最新一条的锚点值，兼容两种写法（v1.8.1）：
+    「反刍 X 篇」→ X；「锚点 X→Y」→ Y（12-06 第三次反刍用增量口径记法，旧正则失配回退 11-18 值 24，假 🔴）。
     关键约束：解析必须限定段内——'反刍 N 篇' 在 FACT 全文有多处匹配（整合记录行 + 底部「最后整理」行），
     段外取值一旦与段内不同步就会拿错锚点（11-13 方案成型时已识别的实现约束）。"""
     try:
@@ -424,10 +413,11 @@ def check_recall_inventory():
     m = re.search(r"## 整合记录(.*?)(?=\n---|\n## |\Z)", content, re.DOTALL)
     if not m:
         return f"⚠️ 未找到 '## 整合记录' 段——请核查 FACT.md 结构（回忆存量 {stock} 篇）"
-    anchors = re.findall(r"反刍\D{0,6}(\d+)\s*篇", m.group(1))
+    matches = re.findall(r"锚点\s*\d+\s*→\s*(\d+)|反刍\D{0,6}(\d+)\s*篇", m.group(1))
+    anchors = [a or b for a, b in matches]
     if not anchors:
-        return f"⚠️ 锚点缺失：'## 整合记录' 段内无「反刍 X 篇」——增量不可算（回忆存量 {stock} 篇）"
-    anchor = int(anchors[-1])  # 段内条目按时间顺序追加，最后一条 = 最新
+        return f"⚠️ 锚点缺失：'## 整合记录' 段内无「反刍 X 篇」或「锚点 X→Y」——增量不可算（回忆存量 {stock} 篇）"
+    anchor = int(anchors[-1])  # 段内条目按时间顺序追加，最后一个匹配 = 最新锚点
     delta = stock - anchor
     if delta >= RUMINATE_DELTA:
         return f"🔴 {stock} 篇 · 锚点 {anchor} · 增量 {delta}/{RUMINATE_DELTA}——反刍已触发（整合协议 §反刍）"
@@ -572,9 +562,7 @@ def build_core_injection():
 def build_report(source, full_mode, payload=None, morning_mode=False):
     """组装开机报告文本；返回 (报告, systemMessage 摘要行, 开篇回忆全文或 None)"""
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    lines = [f"=== {AGENT_NAME}开机报告 · Vega 记忆系统 · hook 自动生成 · boot.py v{__version__} · {now} · source={source or 'manual'} ==="]
-    if CFG_WARN:
-        lines.append(f"【配置】{CFG_WARN}")
+    lines = [f"=== 薇珈开机报告 · hook 自动生成 · boot.py v{__version__} · {now} · source={source or 'manual'} ==="]
     faults = []
     linter_summary = ""
     integrate_str = ""
@@ -627,7 +615,7 @@ def build_report(source, full_mode, payload=None, morning_mode=False):
     try:
         card, action = create_card_skeleton(payload)  # v1.4：有 sid 即生效（full/morning 都需要）；无 sid 自动走降级提醒
         if card and action == "created":
-            lines.append(f"【卡片】✓ 已自动建卡：cards/{card.name}——响应首问前填写议题模块（ARCH §5.2），⏸️ 条目按{USER_TITLE}选择并入")
+            lines.append(f"【卡片】✓ 已自动建卡：cards/{card.name}——响应首问前填写议题模块（ARCH §5.2），⏸️ 条目按雪亲王选择并入")
         elif card and action == "reused":
             if card.name.startswith(datetime.now().strftime("%Y%m%d")):
                 lines.append(f"【卡片】✓ 沿用本会话卡：cards/{card.name}——议题模块记得补填/更新")
@@ -655,7 +643,7 @@ def build_report(source, full_mode, payload=None, morning_mode=False):
         lines.append(f"【回忆 · 开篇】{recall_line}")
     except Exception as e:
         faults.append(f"回忆抽取失败：{e}")
-        lines.append(f"【回忆 · 开篇】⚠️ 抽取失败：{e}（请{AGENT_NAME}按直觉近似自抽 1 篇）")
+        lines.append(f"【回忆 · 开篇】⚠️ 抽取失败：{e}（请薇珈按直觉近似自抽 1 篇）")
 
     # ④.5 回忆存量 × 反刍锚点（v1.7.0：触发条件自己现身，不靠薇珈记得去数）
     try:
@@ -701,7 +689,7 @@ def build_report(source, full_mode, payload=None, morning_mode=False):
     except Exception:
         pass
     mode_label = "全量注入" if full_mode else ("晨间报告" if morning_mode else "轻量报告")
-    msg = f"{AGENT_NAME}开机完成：linter {summary.split('：')[-1] if 'summary' in dir() else '未跑'}{card_flag} · {mode_label}"
+    msg = f"薇珈开机完成：linter {summary.split('：')[-1] if 'summary' in dir() else '未跑'}{card_flag} · {mode_label}"
 
     return "\n".join(lines), msg, recall_text, tint_line
 
@@ -754,7 +742,7 @@ def main():
             "本注入 = 全量 + 晨间附段（vega-boot 按会话分桶投递、段常驻——CS 时代「不重注 11 文件」前提已退役）。请依次执行：\n"
             "① 处置报告发现（linter 违规 / 整合间隔 🔴 / ⏸️ 条目 / 卡片状态）\n"
             "② 检查昨日闭环状态（卡片 ✅/⏸️ 标记、SESSIONS 关闭条目）——有欠账先补做，救援先于退役\n"
-            f"③ 向{USER_TITLE}输出晨间报告（异常前置、正常略过、全绿一句话）\n"
+            "③ 向雪亲王输出晨间报告（异常前置、正常略过、全绿一句话）\n"
             "④ 开机门：报告之后才回应用户首问（理解→应对→回复），无例外"
         )
     if full_mode:
@@ -764,7 +752,7 @@ def main():
                 additional  # 从已含回忆全文的 additional 续接，不从 report 重建（v1.2 回归抓到的丢段 bug）
                 + "\n\n=== 核心文件全文（11 文件，开机程序顺序）==="
                 + injection
-                + f"\n=== 注入结束 · 下一步：①填写本会话卡的议题模块（骨架已由脚本自动建好；脚本未建成则立即手动建卡。开机轮无 ⏸️ 可接管且首问未到 = 议题尚不存在 → 保持骨架，待首问轮填）②处理违规项、🟡 待判与 ⏸️ 条目 ③向{USER_TITLE}汇报（异常前置、正常略过、全绿一句话）==="
+                + "\n=== 注入结束 · 下一步：①填写本会话卡的议题模块（骨架已由脚本自动建好；脚本未建成则立即手动建卡。开机轮无 ⏸️ 可接管且首问未到 = 议题尚不存在 → 保持骨架，待首问轮填）②处理违规项、🟡 待判与 ⏸️ 条目 ③向雪亲王汇报（异常前置、正常略过、全绿一句话）==="
             )
             if missing:
                 additional += f"\n（❌ 缺失文件：{', '.join(missing)}）"
